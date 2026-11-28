@@ -2,6 +2,9 @@
 
 A portable, single-file flashcard and spaced-repetition retention database modeled on [MasteringSWE](https://masteringswe.com/decks/java-deck)'s concise Markdown card structure and extended for **GATE**, **SSC**, and **AI-generated notes** and **ANY TYPE OF EXAM**
 
+# DONT FEAR FROM BELOW COMPLEXITY, Complexity is for ai to handle
+
+
 ## Features
 
 - **Single-File Import/Export:** Everything—user profiles, subjects, decks, cards, `#tags`, exam references, and retention history—lives in `data/revision-db.json` (each user has their own separate database file).
