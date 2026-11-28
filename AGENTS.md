@@ -2,8 +2,6 @@
 
 This workspace contains a portable single-file flashcard and spaced-repetition database (`data/revision-db.json`, schema `1.2.0`).
 
-![alt text](appScreen.jpg)
-
 ## Quick Discovery
 
 Run this command first to get the complete machine-readable schema contract, card types, allowed intervals, and CLI commands:
