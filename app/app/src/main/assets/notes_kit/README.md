@@ -34,6 +34,24 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 ---
 
+## How to Use (Generate, Write, Import & Export)
+
+### 1. Generate Notes with Any AI
+- **In the Android App:** Open **Settings → AI Notes Prompt Generator** (or **Menu → AI Notes Generation**) to download the **Notes Kit (`.zip`)** and copy the ready-made prompt.
+- **With Your AI Assistant:** Give the AI your PDFs, lecture notes, or YouTube links along with `AGENTS.md` and `schema/cards-db.schema.json` (or tell it to run `python3 scripts/db_tool.py describe` and `merge`).
+- **Result:** The AI creates a visual `study_note` card (diagrams, callouts, tables) plus a `conceptual` Q&A bank card for each topic.
+
+### 2. Write or Edit Notes Yourself
+- **Android App:** Go to the **Cards** tab → tap **`+`** in the top bar to create a new card, or tap the pencil icon on any card to edit it. Use the **Preview / Raw Markdown** toggle at the top of the editor to see how your card looks while writing.
+- **Web UI (`http://127.0.0.1:8765`):** Click **`+ New Card`** or **`Edit`** on any card. You can write Markdown, LaTeX math (`$...$`), Obsidian callouts (`> [!TIP]`), Mermaid diagrams, and record **Voice Notes**.
+
+### 3. Import & Export (Sync Between PC & Phone)
+- **Export from PC / Web UI:** Click **Export** (`JSON only`, `Audio only`, or `Full Backup .zip`) — or use `python3 scripts/db_tool.py export data/revision-db.json --mode zip --out backup.zip`.
+- **Import into Android App:** Go to **Settings** (or **Menu**) → **Import (.json / .zip) — Merge** to add new notes without losing your existing progress, or **Replace** to load a fresh backup.
+- **Export from Android App:** Go to **Settings → Export Full Backup (.zip)** to back up all your cards, study progress, and voice recordings in one file.
+
+---
+
 ## Project Layout
 
 - `data/revision-db.json` — Your portable flashcard & notes database
