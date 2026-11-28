@@ -1,4 +1,13 @@
 __pycache__/
 *.py[cod]
 computer networks/
+logs/
 .DS_Store
+app/.gradle/
+app/.kotlin/
+app/.idea/
+app/build/
+app/app/build/
+app/local.properties
+*.apk
+*.aab

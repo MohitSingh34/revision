@@ -1,0 +1,114 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "antigravity-excalidraw-mcp",
+  "elements": [
+    {
+      "id": "redis-title-box",
+      "type": "rectangle",
+      "x": 160,
+      "y": 20,
+      "width": 360,
+      "height": 50,
+      "backgroundColor": "#e0f2fe",
+      "strokeColor": "#0284c7",
+      "text": "Redis Pub/Sub Architecture (Fire & Forget)"
+    },
+    {
+      "id": "redis-pub-box",
+      "type": "rectangle",
+      "x": 200,
+      "y": 110,
+      "width": 280,
+      "height": 65,
+      "backgroundColor": "#fef3c7",
+      "strokeColor": "#d97706",
+      "text": "Publisher (Express API / Service)\npublisher.publish('notifications', JSON)"
+    },
+    {
+      "id": "redis-arrow-pub",
+      "type": "arrow",
+      "x": 340,
+      "y": 175,
+      "width": 0,
+      "height": 60,
+      "strokeColor": "#d97706",
+      "text": "PUBLISH channel msg"
+    },
+    {
+      "id": "redis-broker-box",
+      "type": "rectangle",
+      "x": 140,
+      "y": 235,
+      "width": 400,
+      "height": 110,
+      "backgroundColor": "#e0f2fe",
+      "strokeColor": "#0284c7",
+      "text": "Redis In-Memory Broker\n[channel: notifications]  |  [channel: orders]"
+    },
+    {
+      "id": "redis-arrow-sub-a",
+      "type": "arrow",
+      "x": 220,
+      "y": 345,
+      "width": -100,
+      "height": 75,
+      "strokeColor": "#16a34a",
+      "text": "Deliver"
+    },
+    {
+      "id": "redis-arrow-sub-b",
+      "type": "arrow",
+      "x": 340,
+      "y": 345,
+      "width": 0,
+      "height": 75,
+      "strokeColor": "#16a34a",
+      "text": "Deliver"
+    },
+    {
+      "id": "redis-arrow-sub-c",
+      "type": "arrow",
+      "x": 460,
+      "y": 345,
+      "width": 100,
+      "height": 75,
+      "strokeColor": "#dc2626",
+      "strokeStyle": "dashed",
+      "text": "Missed!"
+    },
+    {
+      "id": "redis-sub-a",
+      "type": "rectangle",
+      "x": 20,
+      "y": 420,
+      "width": 190,
+      "height": 65,
+      "backgroundColor": "#dcfce7",
+      "strokeColor": "#16a34a",
+      "text": "Subscriber A (Active)\nConnected & Listening"
+    },
+    {
+      "id": "redis-sub-b",
+      "type": "rectangle",
+      "x": 245,
+      "y": 420,
+      "width": 190,
+      "height": 65,
+      "backgroundColor": "#dcfce7",
+      "strokeColor": "#16a34a",
+      "text": "Subscriber B (Active)\nConnected & Listening"
+    },
+    {
+      "id": "redis-sub-c",
+      "type": "rectangle",
+      "x": 470,
+      "y": 420,
+      "width": 190,
+      "height": 65,
+      "backgroundColor": "#fee2e2",
+      "strokeColor": "#dc2626",
+      "text": "Subscriber C (Inactive)\nOffline -> Drops Message"
+    }
+  ]
+}

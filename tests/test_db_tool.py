@@ -516,6 +516,125 @@ class TestRevisionDatabase(unittest.TestCase):
             self.assertEqual([c["id"] for c in db_final["cards"]], ["cn-003"])
             self.assertEqual(db_final["cards"][0]["topic_path"], ["Transport Layer", "TCP", "Handshake"])
 
+    def test_multi_type_combination_validation_and_query(self) -> None:
+        base = db_tool.create_empty_db(now="2026-11-28T10:00:00Z")
+        incoming = {
+            "profiles": [{"id": "mohit", "name": "Mohit"}],
+            "decks": [
+                {
+                    "id": "mohit-cn",
+                    "title": "Mohit CN",
+                    "profile_id": "mohit",
+                    "subject": "Computer Networks",
+                }
+            ],
+            "cards": [
+                {
+                    "id": "cn-multi-1",
+                    "deck_id": "mohit-cn",
+                    "topic_path": ["Transport Layer", "TCP"],
+                    "type": "conceptual",
+                    "types": ["conceptual", "mcq", "nat", "cloze"],
+                    "title": "TCP Header Multi-Type",
+                    "prompt": "Minimum TCP header size is {{c1::20}} bytes.",
+                    "options": ["10 bytes", "20 bytes", "32 bytes"],
+                    "correct_options": [1],
+                    "numerical_answer": {"value": 20, "unit": "bytes"},
+                    "answer": "Minimum TCP header is 20 bytes without options.",
+                    "tags": ["#tcp"],
+                }
+            ],
+        }
+        merged = db_tool.merge_db(base, incoming, now="2026-11-28T10:00:00Z")
+        self.assertEqual(db_tool.validate_db(merged), [])
+
+        # Filtering by any combined type finds the card
+        for qtype in ("conceptual", "mcq", "nat", "cloze"):
+            res = db_tool.filter_cards(merged, card_type=qtype)
+            self.assertEqual([c["id"] for c in res], ["cn-multi-1"])
+
+        # Missing numerical_answer for combined nat type is caught
+        broken = json.loads(json.dumps(merged))
+        del broken["cards"][0]["numerical_answer"]
+        errs = db_tool.validate_db(broken)
+        self.assertTrue(any("numerical_answer" in e for e in errs))
+
+        # Primary type missing from types array is caught
+        broken_primary = json.loads(json.dumps(merged))
+        broken_primary["cards"][0]["types"] = ["mcq", "nat"]
+        errs2 = db_tool.validate_db(broken_primary)
+        self.assertTrue(any("must include primary type" in e for e in errs2))
+
+    def test_study_note_diagrams_and_obsidian_ref_validation_and_merge(self) -> None:
+        base = db_tool.create_empty_db(now="2026-11-28T10:00:00Z")
+        incoming = {
+            "profiles": [{"id": "mohit", "name": "Mohit"}],
+            "decks": [
+                {
+                    "id": "mohit-cn",
+                    "title": "Mohit CN",
+                    "profile_id": "mohit",
+                    "subject": "Computer Networks",
+                }
+            ],
+            "cards": [
+                {
+                    "id": "cn-long-1",
+                    "deck_id": "mohit-cn",
+                    "topic_path": ["Network Layer", "ARP"],
+                    "type": "study_note",
+                    "types": ["study_note", "conceptual", "mcq"],
+                    "title": "ARP Deep Dive",
+                    "prompt": "Explain ARP packet flow and select the broadcast address.",
+                    "options": ["0.0.0.0", "FF:FF:FF:FF:FF:FF"],
+                    "correct_options": [1],
+                    "answer": "ARP Request uses MAC broadcast FF:FF:FF:FF:FF:FF.",
+                    "study_notes": "## Theory\n> [!NOTE] ARP resolves IPv4 to MAC.\n```mermaid\nflowchart LR\n  A[Host] --> B[Switch]\n```",
+                    "obsidian_ref": "Computer Networks/ARP.md",
+                    "diagrams": [
+                        {
+                            "id": "arp-flow",
+                            "kind": "mermaid",
+                            "title": "ARP Flow",
+                            "source": "flowchart TD\n  Host --> Broadcast --> Reply",
+                            "caption": "ARP request/reply",
+                        },
+                        {
+                            "id": "arp-sketch",
+                            "kind": "excalidraw",
+                            "title": "Packet Sketch",
+                            "file": "assets/diagrams/arp-packet.excalidraw",
+                        },
+                    ],
+                    "tags": ["#arp"],
+                }
+            ],
+        }
+        merged = db_tool.merge_db(base, incoming, now="2026-11-28T10:00:00Z")
+        self.assertEqual(db_tool.validate_db(merged), [])
+
+        # Re-merging without study_notes/diagrams preserves them
+        update_only = {
+            "profiles": incoming["profiles"],
+            "decks": incoming["decks"],
+            "cards": [
+                {
+                    "id": "cn-long-1",
+                    "deck_id": "mohit-cn",
+                    "topic_path": ["Network Layer", "ARP"],
+                    "type": "study_note",
+                    "title": "ARP Deep Dive Updated",
+                    "prompt": "Explain ARP packet flow.",
+                    "answer": "ARP Request uses MAC broadcast FF:FF:FF:FF:FF:FF.",
+                    "tags": ["#arp"],
+                }
+            ],
+        }
+        merged2 = db_tool.merge_db(merged, update_only, now="2026-11-28T10:05:00Z")
+        c = merged2["cards"][0]
+        self.assertEqual(c["obsidian_ref"], "Computer Networks/ARP.md")
+        self.assertEqual(len(c["diagrams"]), 2)
+
 
 if __name__ == "__main__":
     unittest.main()

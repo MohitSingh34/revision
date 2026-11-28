@@ -105,6 +105,40 @@ def make_handler(db_path: Path) -> type[BaseHTTPRequestHandler]:
                 self._send_json(HTTPStatus.OK, {"recordings": recs})
                 return
 
+            if path.startswith("/assets/"):
+                assets_root = (root_dir / "assets").resolve()
+                rel = path[len("/assets/"):]
+                target = (assets_root / rel).resolve()
+                try:
+                    target.relative_to(assets_root)
+                except ValueError:
+                    self.send_error(HTTPStatus.FORBIDDEN, "Invalid asset path")
+                    return
+                if not target.is_file():
+                    self.send_error(HTTPStatus.NOT_FOUND, "Asset not found")
+                    return
+                ext = target.suffix.lower()
+                mime_map = {
+                    ".svg": "image/svg+xml; charset=utf-8",
+                    ".png": "image/png",
+                    ".jpg": "image/jpeg",
+                    ".jpeg": "image/jpeg",
+                    ".webp": "image/webp",
+                    ".gif": "image/gif",
+                    ".json": "application/json; charset=utf-8",
+                    ".excalidraw": "application/json; charset=utf-8",
+                    ".html": "text/html; charset=utf-8",
+                    ".wav": "audio/wav",
+                }
+                body = target.read_bytes()
+                self.send_response(HTTPStatus.OK)
+                self.send_header("Content-Type", mime_map.get(ext, "application/octet-stream"))
+                self.send_header("Content-Length", str(len(body)))
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                self.wfile.write(body)
+                return
+
             if path.startswith("/api/audio/"):
                 audio_id = path[len("/api/audio/") :]
                 target = _resolve_audio_path(audio_id)

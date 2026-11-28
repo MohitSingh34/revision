@@ -62,6 +62,10 @@
       "minLength": 2,
       "pattern": "^#[a-z0-9][a-z0-9-_]*$"
     },
+    "cardType": {
+      "type": "string",
+      "enum": ["conceptual", "code_analysis", "coding", "mcq", "msq", "nat", "cloze", "study_note"]
+    },
     "intervalDays": {
       "type": "integer",
       "enum": [1, 2, 3, 4, 5, 7, 15, 30, 90, 180, 360],
@@ -180,6 +184,18 @@
           "minimum": 0,
           "default": 0
         },
+        "completed_at": {
+          "type": ["string", "null"],
+          "format": "date-time"
+        },
+        "completed_until": {
+          "type": ["string", "null"],
+          "format": "date-time"
+        },
+        "completion_step_days": {
+          "type": ["integer", "null"],
+          "minimum": 1
+        },
         "history": {
           "type": "array",
           "items": { "$ref": "#/$defs/reviewEvent" }
@@ -216,9 +232,13 @@
           "items": { "type": "string", "minLength": 1 },
           "minItems": 1
         },
-        "type": {
-          "type": "string",
-          "enum": ["conceptual", "code_analysis", "coding", "mcq", "msq", "nat", "cloze"]
+        "type": { "$ref": "#/$defs/cardType" },
+        "types": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/cardType" },
+          "minItems": 1,
+          "maxItems": 8,
+          "uniqueItems": true
         },
         "review_status": {
           "type": "string",
@@ -249,6 +269,16 @@
         "notes": {
           "type": ["string", "null"]
         },
+        "study_notes": {
+          "type": ["string", "null"]
+        },
+        "obsidian_ref": {
+          "type": ["string", "null"]
+        },
+        "diagrams": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/diagram" }
+        },
         "edited_by_user": {
           "type": "boolean",
           "default": false
@@ -272,6 +302,14 @@
         "audio_notes": {
           "type": "array",
           "items": { "$ref": "#/$defs/audioNote" }
+        },
+        "first_opened_at": {
+          "type": ["string", "null"],
+          "format": "date-time"
+        },
+        "study_sessions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/studySession" }
         },
         "created_at": { "type": "string", "format": "date-time" },
         "updated_at": { "type": "string", "format": "date-time" },
@@ -306,6 +344,36 @@
         "sample_rate": { "type": "integer", "enum": [16000, 24000, 44100] },
         "created_at": { "type": "string", "format": "date-time" },
         "updated_at": { "type": "string", "format": "date-time" }
+      }
+    },
+    "studySession": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["recorded_at", "duration_ms"],
+      "properties": {
+        "recorded_at": { "type": "string", "format": "date-time" },
+        "duration_ms": { "type": "integer", "minimum": 0 },
+        "counted_for_speed": { "type": "boolean", "default": false }
+      }
+    },
+    "diagram": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "title"],
+      "properties": {
+        "id": { "$ref": "#/$defs/slugId" },
+        "kind": {
+          "type": "string",
+          "enum": ["mermaid", "excalidraw", "cnvs", "svg", "image"]
+        },
+        "title": { "type": "string", "minLength": 1 },
+        "source": { "type": "string" },
+        "file": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^assets/diagrams/[a-zA-Z0-9][a-zA-Z0-9._-]*$"
+        },
+        "caption": { "type": "string" }
       }
     }
   }

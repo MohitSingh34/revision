@@ -31,7 +31,7 @@ The Android app must read, edit, and export databases **100% compatible** with `
 
 ### Card Object
 - **Required:** `id`, `deck_id`, `profile_id`, `subject`, `category`, `type`, `review_status`, `title`, `prompt`, `answer`, `tags`, `created_at`, `updated_at`, `retention`
-- **Optional:** `topic_path` (non-empty `List<String>`, e.g. `["Chapter 1: Introduction", "Applications"]`), `generated_by`, `language`, `options` (min 2), `correct_options` (unique 0-based indices), `numerical_answer` (`{ value?, min?, max?, unit? }`), `notes`, `edited_by_user` (`Boolean`), `assets` (`List<String>`), `exam_refs` (`List<String>`), `source_ref` (`{ file, line_start, line_end, content_hash? }`), `audio_notes` (`List<AudioNote>`).
+- **Optional:** `types` (1..7 unique card types, e.g. `["conceptual", "mcq", "nat", "cloze"]`, allowing any combination of the 7 types on one card; `type` is the primary type), `topic_path` (non-empty `List<String>`, e.g. `["Chapter 1: Introduction", "Applications"]`), `generated_by`, `language`, `options` (min 2), `correct_options` (unique 0-based indices), `numerical_answer` (`{ value?, min?, max?, unit? }`), `notes`, `edited_by_user` (`Boolean`), `assets` (`List<String>`), `exam_refs` (`List<String>`), `source_ref` (`{ file, line_start, line_end, content_hash? }`), `audio_notes` (`List<AudioNote>`).
 - **7 Card Types (`type`):**
   1. `conceptual` — Direct Q&A (Markdown + LaTeX `$...$` + fenced code blocks).
   2. `code_analysis` — Code snippet + output/behavior question.

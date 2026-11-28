@@ -1,6 +1,6 @@
 # Revision Cards Database
 
-A portable, single-file flashcard and spaced-repetition retention database modeled on [MasteringSWE](https://masteringswe.com/decks/java-deck)'s concise Markdown card structure and extended for **GATE**, **SSC**, and **AI-generated notes**.
+A portable, single-file flashcard and spaced-repetition retention database modeled on [MasteringSWE](https://masteringswe.com/decks/java-deck)'s concise Markdown card structure and extended for **GATE**, **SSC**, and **AI-generated notes** and **ANY TYPE OF EXAM**
 
 ## Features
 
@@ -8,7 +8,7 @@ A portable, single-file flashcard and spaced-repetition retention database model
 - **User Profiles (`profiles`):** Track note ownership (`mohit`, `vikas`, etc.).
 - **Multiple Subjects & Unlimited Nested Topics:** Organize decks by `subject` (`Java`, `Computer Networks`, `Operating Systems`, `Polity`, `DBMS`) and cards by `topic_path` (e.g., `["Network Layer", "Address Resolution", "ARP", "Packet Format"]`) plus leaf `category`.
 - **`#tag` Normalization & Filtering:** Tags are automatically normalized to lowercase `#tag` format (e.g., `#java`, `#pyq`, `#deadlock`) and validated against `^#[a-z0-9][a-z0-9-_]*$`.
-- **7 Card Types (SWE + GATE + SSC):**
+- **8 Card Types (SWE + GATE + SSC + Study Notes):**
   - `conceptual` — Direct Q&A prose, diagrams, and examples (Markdown + LaTeX `$...$`).
   - `code_analysis` — Code snippet + compilation/output question in `prompt`.
   - `coding` — Implementation task + `language` + reference code solution.
@@ -16,7 +16,13 @@ A portable, single-file flashcard and spaced-repetition retention database model
   - `msq` — Multi-select multiple choice (`options` + 1+ `correct_options`).
   - `nat` — Numerical Answer Type (`numerical_answer` with `value` or `min`/`max` tolerance + optional `unit`).
   - `cloze` — Fill-in-the-blank deletions (`{{c1::...}}`) in `prompt`.
-- **Media & Diagrams:** Cards support `assets` (relative image paths) as well as LaTeX math and Mermaid blocks inside `prompt`/`answer`.
+  - `study_note` — Comprehensive visual study guide with `study_notes`, `obsidian_ref`, and embedded `diagrams`.
+  - **Multi-Type Combination (`types`):** Any card can combine multiple types together (e.g., `["conceptual", "mcq", "nat", "cloze"]` with `type` as the primary type) and edit/add types anytime in the UI (`+ Add Type`).
+- **Media, Diagrams & Obsidian Callouts:** Cards support `assets` (relative image paths), `diagrams` (`mermaid`, `excalidraw`, `cnvs`, `svg`, `image`), LaTeX math, and all standard Obsidian callouts (`[!NOTE]`, `[!ABSTRACT]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]`, `[!INFO]`, `[!EXAMPLE]`, etc.).
+- **Android Companion App (`/home/no/AndroidStudioProjects/revision`):**
+  - Native Jetpack Compose app with subject-scoped Topic Tree, preserved Back-stack navigation, horizontal swipe (`HorizontalPager`) between cards in Study mode, pinch-to-zoom diagram modal, and Live Preview / Raw Markdown toggle in the editor.
+  - **Adaptive Reading-Time Estimator:** Estimates remaining study time on the Home Progress Card starting at `2.0 lines/min`, automatically refined from foreground study sessions `> 3 min` (shorter visits are logged at the bottom of the card without skewing reading speed).
+  - **Cultivation & Completion Ladder (90% Subject Coverage):** Separate **Mark Completed** action using the 6-tier ladder `1 → 3 → 7 → 15 → 30 → 90d` (**Spark → Spirit → Huang → Ancestor → Venerate → Saint**). A subject holds a rank when `≥ 90%` of its cards have completed that tier without unfinished backlog (`B end = 0`); overall rank uses `×K` = number of subjects held at that rank (see [research.md](research.md)).
 - **AI Quality Guardrails & Edit Protection:**
   - `review_status`: `"draft" | "verified" | "flagged"` (defaults to `"draft"` on merge unless specified).
   - `generated_by`: Optional model/prompt identifier.
@@ -166,4 +172,19 @@ python3 scripts/db_tool.py describe
 
 ```bash
 python3 -m unittest discover -s tests -v
+```
+
+## Building the Android APK
+
+```bash
+# Optional: sync updated database & diagrams into Android assets
+cp /home/no/Projects/revision/data/revision-db.json /home/no/AndroidStudioProjects/revision/app/src/main/assets/revision-db.json
+cp -r /home/no/Projects/revision/assets/diagrams/* /home/no/AndroidStudioProjects/revision/app/src/main/assets/diagrams/
+
+# Build debug APK
+cd /home/no/AndroidStudioProjects/revision
+./gradlew assembleDebug
+
+# Install via ADB
+adb install -r /home/no/AndroidStudioProjects/revision/app/build/outputs/apk/debug/app-debug.apk
 ```

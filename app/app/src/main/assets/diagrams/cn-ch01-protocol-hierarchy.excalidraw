@@ -1,0 +1,155 @@
+{
+  "type": "excalidraw",
+  "version": 2,
+  "source": "antigravity-excalidraw-mcp",
+  "elements": [
+    {
+      "id": "mx07l3j2bi27xuc8zpn",
+      "type": "rectangle",
+      "x": 60,
+      "y": 60,
+      "width": 240,
+      "height": 45,
+      "backgroundColor": "#e3f2fd",
+      "strokeColor": "#1976d2",
+      "text": "Host A: Layer N+1 (Service User)"
+    },
+    {
+      "id": "mx07l518dymzji8ite",
+      "type": "rectangle",
+      "x": 460,
+      "y": 60,
+      "width": 240,
+      "height": 45,
+      "backgroundColor": "#e3f2fd",
+      "strokeColor": "#1976d2",
+      "text": "Host B: Layer N+1 (Service User)"
+    },
+    {
+      "id": "mx07l6uza0dm2eov6po",
+      "type": "rectangle",
+      "x": 60,
+      "y": 160,
+      "width": 240,
+      "height": 55,
+      "backgroundColor": "#fff3e0",
+      "strokeColor": "#f57c00",
+      "text": "Host A: Layer N (Peer)"
+    },
+    {
+      "id": "mx07l8hil4a39gba8d",
+      "type": "rectangle",
+      "x": 460,
+      "y": 160,
+      "width": 240,
+      "height": 55,
+      "backgroundColor": "#fff3e0",
+      "strokeColor": "#f57c00",
+      "text": "Host B: Layer N (Peer)"
+    },
+    {
+      "id": "mx07la6h6lmcjbxxfh9",
+      "type": "rectangle",
+      "x": 60,
+      "y": 270,
+      "width": 240,
+      "height": 55,
+      "backgroundColor": "#e8f5e9",
+      "strokeColor": "#388e3c",
+      "text": "Host A: Layer N-1 (Provider)"
+    },
+    {
+      "id": "mx07lbg2vohc56yxoe",
+      "type": "rectangle",
+      "x": 460,
+      "y": 270,
+      "width": 240,
+      "height": 55,
+      "backgroundColor": "#e8f5e9",
+      "strokeColor": "#388e3c",
+      "text": "Host B: Layer N-1 (Provider)"
+    },
+    {
+      "id": "mx07ld6mwxclhlp48wf",
+      "type": "rectangle",
+      "x": 60,
+      "y": 380,
+      "width": 640,
+      "height": 45,
+      "backgroundColor": "#f3e5f5",
+      "strokeColor": "#7b1fa2",
+      "text": "Physical Medium (Actual Data Flow)"
+    },
+    {
+      "id": "mx07lekp11y4h8rplgk",
+      "type": "arrow",
+      "x": 300,
+      "y": 187,
+      "width": 160,
+      "height": 0,
+      "strokeColor": "#f57c00",
+      "text": "Layer N Protocol (Horizontal / Virtual)"
+    },
+    {
+      "id": "mx07lg6ijzhhyy5lvu",
+      "type": "arrow",
+      "x": 180,
+      "y": 105,
+      "width": 0,
+      "height": 55,
+      "strokeColor": "#1976d2",
+      "text": "Service Interface"
+    },
+    {
+      "id": "mx07lhvwsa350mhijzm",
+      "type": "arrow",
+      "x": 180,
+      "y": 215,
+      "width": 0,
+      "height": 55,
+      "strokeColor": "#388e3c",
+      "text": "Downward Encapsulation (Hn)"
+    },
+    {
+      "id": "mx07ljg5jxx45uckp7p",
+      "type": "arrow",
+      "x": 180,
+      "y": 325,
+      "width": 0,
+      "height": 55,
+      "strokeColor": "#7b1fa2"
+    },
+    {
+      "id": "mx07ll2l3a2kgbpr6lh",
+      "type": "arrow",
+      "x": 580,
+      "y": 380,
+      "width": 0,
+      "height": -55,
+      "strokeColor": "#7b1fa2"
+    },
+    {
+      "id": "mx07lmh3qxtx9bdrkie",
+      "type": "arrow",
+      "x": 580,
+      "y": 270,
+      "width": 0,
+      "height": -55,
+      "strokeColor": "#388e3c",
+      "text": "Upward Decapsulation"
+    },
+    {
+      "id": "mx07lo5c20go921w46a",
+      "type": "arrow",
+      "x": 580,
+      "y": 160,
+      "width": 0,
+      "height": -55,
+      "strokeColor": "#1976d2",
+      "text": "Service Interface"
+    }
+  ],
+  "appState": {
+    "viewBackgroundColor": "#ffffff"
+  }
+}

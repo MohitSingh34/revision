@@ -19,16 +19,37 @@ from typing import Any
 SCHEMA_VERSION = "1.2.0"
 ALLOWED_INTERVALS = [1, 2, 3, 4, 5, 7, 15, 30, 90, 180, 360]
 ALLOWED_INTERVALS_SET = set(ALLOWED_INTERVALS)
-CARD_TYPES = {"conceptual", "code_analysis", "coding", "mcq", "msq", "nat", "cloze"}
+COMPLETION_LADDER = [1, 3, 7, 15, 30, 90]
+CULTIVATION_REALMS = {
+    0: "Mortal",
+    1: "Spark",
+    3: "Spirit",
+    7: "Huang",
+    15: "Ancestor",
+    30: "Venerate",
+    90: "Saint",
+}
+CARD_TYPES = {
+    "conceptual",
+    "code_analysis",
+    "coding",
+    "mcq",
+    "msq",
+    "nat",
+    "cloze",
+    "study_note",
+}
 REVIEW_STATUSES = {"draft", "verified", "flagged"}
 STATUS_VALUES = {"new", "learning", "familiar", "mastered"}
 ALLOWED_RATINGS = {1, 2, 3, 4}
 AUDIO_MIME_TYPES = {"audio/wav", "audio/wave", "audio/x-wav"}
 AUDIO_SAMPLE_RATES = {16000, 24000, 44100}
+DIAGRAM_KINDS = {"mermaid", "excalidraw", "cnvs", "svg", "image"}
 ID_PATTERN = re.compile(r"^[a-z0-9][a-z0-9-_]*$")
 TAG_PATTERN = re.compile(r"^#[a-z0-9][a-z0-9-_]*$")
 HASH_PATTERN = re.compile(r"^[a-z0-9]+:[a-f0-9]+$")
 AUDIO_FILE_PATTERN = re.compile(r"^assets/audio/[a-z0-9][a-z0-9-_]*\.wav$")
+DIAGRAM_FILE_PATTERN = re.compile(r"^assets/diagrams/[a-zA-Z0-9][a-zA-Z0-9._-]*$")
 CLOZE_PATTERN = re.compile(r"\{\{c\d+::.+?\}\}", re.DOTALL)
 SEMVER_PATTERN = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+$")
 
@@ -425,21 +446,38 @@ def _validate_retention(ret: Any, prefix: str, errors: list[str]) -> None:
                     errors.append(f"{h_prefix}.response_time_ms: must be integer >= 0 or null")
 
 
-def _validate_card_type_specifics(card: dict[str, Any], prefix: str, errors: list[str]) -> None:
+def card_types_list(card: dict[str, Any]) -> list[str]:
+    """Return a card's active types list (supporting both single 'type' and combined 'types')."""
+    raw_types = card.get("types")
+    if isinstance(raw_types, list) and raw_types:
+        seen: set[str] = set()
+        result: list[str] = []
+        for t in raw_types:
+            if isinstance(t, str) and t not in seen:
+                seen.add(t)
+                result.append(t)
+        if result:
+            return result
     ctype = card.get("type")
+    return [ctype] if isinstance(ctype, str) and ctype else []
 
-    if ctype in {"mcq", "msq"}:
+
+def _validate_card_type_specifics(card: dict[str, Any], prefix: str, errors: list[str]) -> None:
+    active_types = set(card_types_list(card))
+
+    if "mcq" in active_types or "msq" in active_types:
+        ctype_label = "msq" if "msq" in active_types else "mcq"
         options = card.get("options")
         correct = card.get("correct_options")
         if not isinstance(options, list) or len(options) < 2 or any(
             not isinstance(opt, str) or not opt.strip() for opt in options
         ):
-            errors.append(f"{prefix}.options: {ctype} requires a list of at least 2 non-empty strings")
+            errors.append(f"{prefix}.options: {ctype_label} requires a list of at least 2 non-empty strings")
             options = None
         if not isinstance(correct, list) or len(correct) < 1:
-            errors.append(f"{prefix}.correct_options: {ctype} requires at least 1 option index")
+            errors.append(f"{prefix}.correct_options: {ctype_label} requires at least 1 option index")
         else:
-            if ctype == "mcq" and len(correct) != 1:
+            if "mcq" in active_types and "msq" not in active_types and len(correct) != 1:
                 errors.append(f"{prefix}.correct_options: mcq must have exactly 1 correct option")
             if any(not is_strict_int(idx) for idx in correct):
                 errors.append(f"{prefix}.correct_options: indices must be integers")
@@ -453,7 +491,7 @@ def _validate_card_type_specifics(card: dict[str, Any], prefix: str, errors: lis
                                 f"{prefix}.correct_options: index {idx} out of range 0..{len(options) - 1}"
                             )
 
-    if ctype == "nat":
+    if "nat" in active_types:
         nat = card.get("numerical_answer")
         if not isinstance(nat, dict):
             errors.append(f"{prefix}.numerical_answer: nat card requires numerical_answer object")
@@ -484,7 +522,7 @@ def _validate_card_type_specifics(card: dict[str, Any], prefix: str, errors: lis
             if "unit" in nat and nat["unit"] is not None and not isinstance(nat["unit"], str):
                 errors.append(f"{prefix}.numerical_answer.unit: must be string or null")
 
-    if ctype == "cloze":
+    if "cloze" in active_types:
         prompt = card.get("prompt", "")
         if isinstance(prompt, str) and not CLOZE_PATTERN.search(prompt):
             errors.append(
@@ -557,6 +595,47 @@ def _validate_audio_notes(
             _validate_iso_field(note["updated_at"], f"{n_prefix}.updated_at", errors)
 
 
+def _validate_diagrams(diagrams: Any, prefix: str, errors: list[str]) -> None:
+    if not isinstance(diagrams, list):
+        errors.append(f"{prefix}.diagrams: expected list")
+        return
+    allowed_keys = {"id", "kind", "title", "source", "file", "caption"}
+    required_keys = ("id", "kind", "title")
+    seen_ids: set[str] = set()
+    for idx, diag in enumerate(diagrams):
+        d_prefix = f"{prefix}.diagrams[{idx}]"
+        if not isinstance(diag, dict):
+            errors.append(f"{d_prefix}: expected object")
+            continue
+        extra = set(diag.keys()) - allowed_keys
+        if extra:
+            errors.append(f"{d_prefix}: unexpected keys {sorted(extra)}")
+        for req in required_keys:
+            if req not in diag:
+                errors.append(f"{d_prefix}: missing required key '{req}'")
+        did = diag.get("id")
+        if isinstance(did, str) and ID_PATTERN.match(did):
+            if did in seen_ids:
+                errors.append(f"{d_prefix}.id: duplicate diagram id '{did}' on card")
+            seen_ids.add(did)
+        elif "id" in diag:
+            errors.append(f"{d_prefix}.id: must match ^[a-z0-9][a-z0-9-_]*$")
+        if "kind" in diag and diag["kind"] not in DIAGRAM_KINDS:
+            errors.append(f"{d_prefix}.kind: must be one of {sorted(DIAGRAM_KINDS)}")
+        if "title" in diag and (not isinstance(diag["title"], str) or not diag["title"].strip()):
+            errors.append(f"{d_prefix}.title: must be a non-empty string")
+        if "source" in diag and not isinstance(diag["source"], str):
+            errors.append(f"{d_prefix}.source: must be a string")
+        if "file" in diag and (
+            not isinstance(diag["file"], str) or not DIAGRAM_FILE_PATTERN.match(diag["file"])
+        ):
+            errors.append(f"{d_prefix}.file: must match ^assets/diagrams/[a-zA-Z0-9][a-zA-Z0-9._-]*$")
+        if "caption" in diag and not isinstance(diag["caption"], str):
+            errors.append(f"{d_prefix}.caption: must be a string")
+        if not diag.get("source") and not diag.get("file"):
+            errors.append(f"{d_prefix}: must provide at least 'source' or 'file'")
+
+
 def _validate_card(
     card: Any,
     index: int,
@@ -579,6 +658,7 @@ def _validate_card(
         "category",
         "topic_path",
         "type",
+        "types",
         "review_status",
         "generated_by",
         "language",
@@ -589,6 +669,9 @@ def _validate_card(
         "numerical_answer",
         "answer",
         "notes",
+        "study_notes",
+        "obsidian_ref",
+        "diagrams",
         "edited_by_user",
         "assets",
         "exam_refs",
@@ -678,10 +761,23 @@ def _validate_card(
     if card.get("type") not in CARD_TYPES:
         errors.append(f"{prefix}.type: must be one of {sorted(CARD_TYPES)}")
 
+    if "types" in card:
+        ctypes = card["types"]
+        if (
+            not isinstance(ctypes, list)
+            or not ctypes
+            or any(not isinstance(t, str) or t not in CARD_TYPES for t in ctypes)
+        ):
+            errors.append(f"{prefix}.types: must be a non-empty list of valid card types")
+        elif len(set(ctypes)) != len(ctypes):
+            errors.append(f"{prefix}.types: duplicate card types are not allowed")
+        elif card.get("type") in CARD_TYPES and card["type"] not in ctypes:
+            errors.append(f"{prefix}.types: must include primary type '{card['type']}'")
+
     if card.get("review_status") not in REVIEW_STATUSES:
         errors.append(f"{prefix}.review_status: must be one of {sorted(REVIEW_STATUSES)}")
 
-    for opt_str in ("language", "generated_by", "notes"):
+    for opt_str in ("language", "generated_by", "notes", "study_notes", "obsidian_ref"):
         if opt_str in card and card[opt_str] is not None and not isinstance(card[opt_str], str):
             errors.append(f"{prefix}.{opt_str}: must be string or null")
 
@@ -725,6 +821,8 @@ def _validate_card(
             seen_audio_ids if seen_audio_ids is not None else set(),
             errors,
         )
+    if "diagrams" in card:
+        _validate_diagrams(card["diagrams"], prefix, errors)
 
     _validate_card_type_specifics(card, prefix, errors)
 
@@ -869,6 +967,12 @@ def merge_db(
                 card_copy["topic_path"] = tpath
                 card_copy.setdefault("category", tpath[-1])
         card_copy["tags"] = normalize_tags(card_copy.get("tags"))
+        if isinstance(card_copy.get("types"), list) and card_copy["types"]:
+            deduped_types = list(dict.fromkeys(t for t in card_copy["types"] if isinstance(t, str) and t))
+            if card_copy.get("type") and card_copy["type"] not in deduped_types:
+                deduped_types.insert(0, card_copy["type"])
+            card_copy["types"] = deduped_types
+            card_copy.setdefault("type", deduped_types[0])
         card_copy.setdefault("review_status", "draft")
         if "exam_refs" in card_copy:
             card_copy["exam_refs"] = normalize_string_list(card_copy["exam_refs"])
@@ -898,6 +1002,12 @@ def merge_db(
             card_copy["retention"] = copy.deepcopy(existing["retention"])
             if "notes" not in card_copy and "notes" in existing:
                 card_copy["notes"] = existing["notes"]
+            if "study_notes" not in card_copy and "study_notes" in existing:
+                card_copy["study_notes"] = existing["study_notes"]
+            if "obsidian_ref" not in card_copy and "obsidian_ref" in existing:
+                card_copy["obsidian_ref"] = existing["obsidian_ref"]
+            if "diagrams" not in card_copy and "diagrams" in existing:
+                card_copy["diagrams"] = copy.deepcopy(existing["diagrams"])
             if "audio_notes" not in card_copy and "audio_notes" in existing:
                 card_copy["audio_notes"] = copy.deepcopy(existing["audio_notes"])
             result["cards"][idx] = card_copy
@@ -1223,6 +1333,25 @@ def export_bundle(
                 if src.is_file() and src.parent == audio_root:
                     zf.write(src, arcname=rel_file)
                     audio_count += 1
+            if mode == "zip":
+                assets_root = (root_dir / "assets").resolve()
+                extra_assets: set[str] = set()
+                for card in out_db.get("cards", []):
+                    for a in card.get("assets", []) or []:
+                        if isinstance(a, str) and a:
+                            extra_assets.add(a)
+                    for diag in card.get("diagrams", []) or []:
+                        df = diag.get("file") if isinstance(diag, dict) else None
+                        if isinstance(df, str) and df:
+                            extra_assets.add(df)
+                for rel_asset in sorted(extra_assets):
+                    src = (root_dir / rel_asset).resolve()
+                    try:
+                        src.relative_to(assets_root)
+                    except ValueError:
+                        continue
+                    if src.is_file():
+                        zf.write(src, arcname=rel_asset)
         os.replace(tmp_name, out_path)
     except Exception:
         if os.path.exists(tmp_name):
@@ -1445,7 +1574,7 @@ def filter_cards(
             continue
         if status and card["retention"].get("status") != status:
             continue
-        if card_type and card.get("type") != card_type:
+        if card_type and card_type not in card_types_list(card):
             continue
         if exam_lower:
             card_exams = {e.strip().lower() for e in card.get("exam_refs", [])}
@@ -1548,6 +1677,60 @@ def compute_stats(db: dict[str, Any], as_of: str | None = None) -> dict[str, Any
         if parse_iso(ret["next_review_at"]) <= now_dt:
             due_count += 1
 
+    # BTTH 90%-subject-coverage cultivation model (ladder: 1, 3, 7, 15, 30, 90)
+    subj_cards_map: dict[str, list[dict[str, Any]]] = {}
+    for card in db.get("cards", []):
+        subj_cards_map.setdefault(card["subject"], []).append(card)
+
+    by_subject_cultivation: dict[str, Any] = {}
+    for subj, scards in sorted(subj_cards_map.items()):
+        total = len(scards)
+        active = []
+        backlog = 0
+        for c in scards:
+            r = c["retention"]
+            until = r.get("completed_until")
+            had_comp = r.get("completed_at") is not None or r.get("completion_step_days") is not None
+            if until:
+                if parse_iso(until) > now_dt:
+                    active.append(r.get("completion_step_days") or r["interval_days"])
+                elif had_comp:
+                    backlog += 1
+            elif had_comp:
+                backlog += 1
+        held_tier = 0
+        held_count = 0
+        peak_tier = 0
+        peak_count = 0
+        for tier in reversed(COMPLETION_LADDER):
+            cnt = sum(1 for d in active if d >= tier)
+            if peak_tier == 0 and cnt > 0:
+                peak_tier = tier
+                peak_count = cnt
+            if held_tier == 0 and total > 0 and (cnt / total) >= 0.90:
+                held_tier = tier
+                held_count = cnt
+        by_subject_cultivation[subj] = {
+            "held_rank": CULTIVATION_REALMS[held_tier],
+            "held_days": held_tier,
+            "held_count": held_count,
+            "peak_rank": CULTIVATION_REALMS[peak_tier],
+            "peak_count": peak_count,
+            "total_cards": total,
+            "backlog": backlog,
+        }
+
+    total_subjects = len(by_subject_cultivation)
+    overall_tier = 0
+    held_subjects = 0
+    if total_subjects > 0:
+        for tier in reversed(COMPLETION_LADDER):
+            scnt = sum(1 for info in by_subject_cultivation.values() if info["held_days"] >= tier)
+            if (scnt / total_subjects) >= 0.90:
+                overall_tier = tier
+                held_subjects = scnt
+                break
+
     return {
         "schema_version": db.get("schema_version"),
         "profiles": len(db.get("profiles", [])),
@@ -1561,6 +1744,14 @@ def compute_stats(db: dict[str, Any], as_of: str | None = None) -> dict[str, Any
         "by_subject": by_subject,
         "by_exam": dict(sorted(by_exam.items())),
         "by_tag": dict(sorted(by_tag.items())),
+        "cultivation": {
+            "ladder_days": list(COMPLETION_LADDER),
+            "overall_rank": CULTIVATION_REALMS[overall_tier],
+            "held_subjects": held_subjects,
+            "total_subjects": total_subjects,
+            "total_backlog": sum(i["backlog"] for i in by_subject_cultivation.values()),
+            "by_subject": by_subject_cultivation,
+        },
     }
 
 
@@ -1593,7 +1784,15 @@ def describe_contract() -> dict[str, Any]:
         "schema_path": "schema/cards-db.schema.json",
         "allowed_intervals_days": list(ALLOWED_INTERVALS),
         "default_interval_days": 1,
+        "cultivation_ladder": {
+            "ladder_days": list(COMPLETION_LADDER),
+            "realms": {str(k): v for k, v in CULTIVATION_REALMS.items() if k > 0},
+            "subject_coverage_threshold": 0.90,
+            "overall_multiplier": "subjects_held_at_rank",
+            "backlog_freeze": True,
+        },
         "card_types": sorted(CARD_TYPES),
+        "multi_type_cards": "Cards may combine any 1..7 types via card.types (array) with card.type as the primary type.",
         "review_statuses": sorted(REVIEW_STATUSES),
         "retention_statuses": sorted(STATUS_VALUES),
         "tag_format": "^#[a-z0-9][a-z0-9-_]*$ (auto-normalized to lowercase '#tag')",
@@ -1607,7 +1806,7 @@ def describe_contract() -> dict[str, Any]:
             "--exam <exam_ref>",
             "--review-status <draft|verified|flagged>",
             "--status <new|learning|familiar|mastered>",
-            "--type <conceptual|code_analysis|coding|mcq|msq|nat|cloze>",
+            "--type <conceptual|code_analysis|coding|mcq|msq|nat|cloze|study_note>",
             "--due",
             "--as-of <ISO-8601>",
         ],
@@ -1651,10 +1850,20 @@ def describe_contract() -> dict[str, Any]:
             ],
             "optional_fields": ["sample_rate"],
         },
+        "diagrams": {
+            "directory": "assets/diagrams",
+            "kinds": sorted(DIAGRAM_KINDS),
+            "required_fields": ["id", "kind", "title"],
+            "optional_fields": ["source", "file", "caption"],
+            "inline_fences": ["```mermaid", "```excalidraw"],
+            "obsidian_callouts": ["> [!NOTE]", "> [!TIP]", "> [!IMPORTANT]", "> [!WARNING]", "> [!CAUTION]"],
+        },
+        "study_notes_fields": ["study_notes", "obsidian_ref"],
         "ai_workflow_rules": [
             "Read notes line-by-line and populate source_ref {file, line_start, line_end}.",
             "Use topic_path (array of nested levels, e.g. ['Network Layer', 'ARP', 'Packet Format']) under subject.",
-            "Use merge to add/update cards; retention, notes, audio_notes, and edited_by_user cards are preserved.",
+            "For rich long-form theory notes, populate card.study_notes (Markdown + LaTeX + Obsidian callouts), card.obsidian_ref (relative path in /home/no/Notes), and card.diagrams (mermaid, excalidraw, cnvs, svg, image).",
+            "Use merge to add/update cards; retention, notes, study_notes, obsidian_ref, diagrams, audio_notes, and edited_by_user cards are preserved.",
             "Use list-recordings to inspect voice notes and gc-audio (or delete-*) to clean up unreferenced files in assets/audio/.",
             "Always run validate after modifying the database.",
         ],

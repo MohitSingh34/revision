@@ -1,6 +1,6 @@
 {
   "schema_version": "1.2.0",
-  "exported_at": "2026-11-27T17:33:23Z",
+  "exported_at": "2026-11-28T12:39:10Z",
   "allowed_intervals_days": [
     1,
     2,
@@ -95,6 +95,14 @@
         "#computer-networks"
       ],
       "created_at": "2026-11-27T19:20:00Z"
+    },
+    {
+      "id": "db-redis-pubsub",
+      "profile_id": "mohit",
+      "subject": "Database",
+      "title": "Redis — Pub/Sub & Real-Time Messaging",
+      "description": "Visual study guide and active recall cards for Redis Pub/Sub architecture, fire-and-forget semantics, and ioredis implementation.",
+      "created_at": "2026-11-28T12:12:45Z"
     }
   ],
   "cards": [
@@ -4205,6 +4213,174 @@
         "status": "new",
         "last_reviewed_at": null,
         "next_review_at": "2026-11-27T13:48:34Z",
+        "review_count": 0,
+        "history": []
+      }
+    },
+    {
+      "id": "cn-ch01-study-guide",
+      "deck_id": "cn-ch01-introduction",
+      "profile_id": "mohit",
+      "subject": "Computer Networks",
+      "category": "Visual Study Guide",
+      "topic_path": [
+        "Chapter 1: Introduction",
+        "Visual Study Guide"
+      ],
+      "type": "study_note",
+      "review_status": "verified",
+      "title": "Chapter 1: Introduction — Visual Study Guide (Pages 3–55)",
+      "prompt": "Complete **visual study guide** for **Chapter 1: Introduction** (Evolution, Applications, Hardware/Scale, LAN/MAN/WAN, Protocol Hierarchies, Services vs. Protocols).",
+      "answer": "See `study_notes`, `obsidian_ref` (`Computer Networks/Chapter 1 - Introduction.md`), and attached `diagrams` (vertical `flowchart TD` concept map, evolution, WAN subnet, services vs. protocols, and Excalidraw protocol hierarchy).",
+      "obsidian_ref": "Computer Networks/Chapter 1 - Introduction.md",
+      "study_notes": "# Chapter 1: Introduction — Visual Study Guide\n\n> [!ABSTRACT] Core Idea\n> A **computer network** interconnects autonomous **nodes** (hosts and connecting devices like routers/switches) over communication links to share data and resources. Networks scale from $1\\text{ m}$ (**PAN**) to $10,000\\text{ km}$ (**Internet**) using either shared **broadcast** channels or **point-to-point** routed links. Modern network software manages complexity through **protocol hierarchies**, cleanly separating **vertical services** (interfaces) from **horizontal protocols** (peer rules).\n\n---\n\n## Big-Picture Visual Map\n\n```mermaid\nflowchart TD\n    Root[\"Chapter 1: Computer Networks\"]:::root\n\n    subgraph Foundations[\"1. Foundations & Applications\"]\n        Def[\"Nodes + Comm Links\"]:::found\n        Hist[\"1948 UNIVAC -> 1969 ARPANET -> 1991 WWW\"]:::found\n        Apps[\"Home Apps & 5 E-Commerce Types\"]:::found\n        Mob[\"Wireless vs. Mobile Matrix\"]:::found\n    end\n\n    subgraph Hardware[\"2. Network Hardware\"]\n        Trans[\"Broadcast vs. Point-to-Point\"]:::hw\n        Scale[\"Scale: PAN, LAN, MAN, WAN, Internet\"]:::hw\n        LAN[\"LAN: Bus/Ring & Channel Allocation\"]:::hw\n        WAN[\"WAN: Hosts + Comm Subnet\"]:::hw\n    end\n\n    subgraph Software[\"3. Network Software\"]\n        Layers[\"Protocol Hierarchies & Encapsulation\"]:::sw\n        Issues[\"5 Layer Design Issues\"]:::sw\n        Conn[\"Connection-Oriented vs. Connectionless\"]:::sw\n        Svc[\"Vertical Services vs. Horizontal Protocols\"]:::sw\n    end\n\n    Root --> Def\n    Def --> Hist --> Apps --> Mob\n    Root --> Trans\n    Trans --> Scale --> LAN --> WAN\n    Root --> Layers\n    Layers --> Issues --> Conn --> Svc\n\n    classDef root fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#0f172a\n    classDef found fill:#fef3c7,stroke:#d97706,stroke-width:1.5px,color:#0f172a\n    classDef hw fill:#dcfce7,stroke:#16a34a,stroke-width:1.5px,color:#0f172a\n    classDef sw fill:#f3e8ff,stroke:#9333ea,stroke-width:1.5px,color:#0f172a\n```\n\n---\n\n## 1. Foundations, History & Applications\n\nA **computer network** is an arrangement of **nodes** linked together to share data and resources. Nodes include both **end computers** (PCs, laptops, servers) and **connecting devices** (**routers**, **switches**) that forward traffic.\n\n### Evolution from Mainframes to the Web (1948–2000)\n\n```mermaid\nflowchart TD\n    T[\"Dumb Terminals + Modems (1948–1958)\"]:::hist\n    S[\"SABRE Airline Packet System (1964)\"]:::hist\n    A[\"ARPANET Packet Switching (1969)\"]:::hist\n    P[\"Proprietary: SNA, DECnet, Telnet (1970s)\"]:::hist\n    TCP[\"TCP/IP Official on ARPANET (1983)\"]:::net\n    NSF[\"NSF Backbone (1989)\"]:::net\n    WWW[\"WWW at CERN (1991) -> Mosaic (1992)\"]:::web\n\n    T -->|\"Telephone Lines\"| S --> A --> P --> TCP --> NSF --> WWW\n\n    classDef hist fill:#fef3c7,stroke:#d97706,stroke-width:1.5px,color:#0f172a\n    classDef net fill:#e0f2fe,stroke:#0284c7,stroke-width:1.5px,color:#0f172a\n    classDef web fill:#dcfce7,stroke:#16a34a,stroke-width:1.5px,color:#0f172a\n```\n\n- **Early Milestones:** **UNIVAC I** (1948), first U.S. comm satellite (1958), **Ethernet** specs (1972), **Altair 8800** & Microsoft (1975), **IBM PC** (1981).\n- **Home Applications:** (1) Remote information access, (2) Person-to-person (**VoIP**, **P2P** with no fixed client/server), (3) Interactive entertainment (**Video on Demand**), and (4) **E-Commerce**.\n- **5 E-Commerce Models:** **B2C** (online books), **B2B** (car maker ordering tires), **G2C** (tax forms), **C2C** (auctions), **P2P** (direct file sharing).\n- **5 Home Device Categories:** Computers, Entertainment, Telecomm, Appliances, Telemetry.\n\n### Wireless vs. Mobile ($2 \\times 2$ Matrix)\n\n| | **Not Mobile (Fixed)** | **Mobile (Moves Around)** |\n| :--- | :--- | :--- |\n| **Not Wireless (Wired)** | Office desktop PCs | Laptop plugged into a hotel Ethernet jack |\n| **Wireless** | Wireless LAN inside an older, unwired building | Portable office / handheld inventory PDA |\n\n- **3 Wireless Categories:** **System interconnection** (Bluetooth peripherals), **Wireless LANs** (base station + wired net), and **Wireless WANs** (cellular, satellite, airplane LANs).\n\n---\n\n## 2. Network Hardware: Transmission, Scale & Topologies\n\n### Broadcast vs. Point-to-Point Links\n\n| Feature | **Broadcast Networks** | **Point-to-Point Networks** |\n| :--- | :--- | :--- |\n| **Channel** | Single shared channel for all machines | Many individual links between machine pairs |\n| **Delivery** | All receive; address checked (**broadcasting** = all-nodes code) | **Unicasting** ($1$ sender, $1$ receiver) via intermediate hops |\n| **Routing** | Not needed on single shared link | **Routing algorithms** essential (multiple paths) |\n| **Typical Scale** | Smaller / localized (**LANs**) | Larger / wide-area (**WANs**) |\n\n### Classification by Physical Scale\n\n| Distance | Location | Network Type | Key Characteristics |\n| :--- | :--- | :--- | :--- |\n| $1\\text{ m}$ | Square meter | **PAN** | Personal Area Network (e.g., Bluetooth) |\n| $10\\text{ m} - 1\\text{ km}$ | Room / Building / Campus | **LAN** | Privately owned, $10 - 100\\text{ Mbps}$, $\\mu\\text{s}$/ns delay, **Bus/Ring** |\n| $10\\text{ km}$ | City | **MAN** | Metropolitan Area Network (e.g., Cable TV head end) |\n| $100 - 1,000\\text{ km}$ | Country / Continent | **WAN** | Hosts + **Communication Subnet** (lines + routers) |\n| $10,000\\text{ km}$ | Planet | **The Internet** | Global network of interconnected networks |\n\n- **LAN Channel Allocation:** **Static** (round-robin slots; wastes idle capacity) vs. **Dynamic** (on-demand; **centralized** bus arbiter or **decentralized** node decisions).\n\n### WAN Architecture & Local Routing\n\n```mermaid\nflowchart TD\n    H1[\"Sending Host (Segments Packets)\"]:::host --> R1[\"Router A\"]:::router\n\n    subgraph Subnet[\"Communication Subnet (ISP / Telco)\"]\n        R1 --> R2[\"Router B\"]:::router\n        R1 --> R3[\"Router C\"]:::router\n        R2 --> R4[\"Router D\"]:::router\n        R3 --> R5[\"Router E\"]:::router\n        R4 --> R5\n    end\n\n    R5 --> H2[\"Receiving Host (Reassembles)\"]:::host\n\n    classDef host fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#0f172a\n    classDef router fill:#dcfce7,stroke:#16a34a,stroke-width:1.5px,color:#0f172a\n```\n\n- **Two-Part Split:** **Hosts** run user applications; the **Communication Subnet** (transmission lines + routers) forwards packets via **local** routing decisions.\n\n---\n\n## 3. Network Software: Protocol Hierarchies, Services & Protocols\n\nNetwork software is structured as a stack of layers to reduce design complexity. Layer-$n$ entities on different machines are **peers** that communicate virtually via a **layer-$n$ protocol**, while actual data flows vertically down through **interfaces** (adding headers $H_4, H_3, H_2$ and trailer $T_2$).\n\n- **Network Architecture:** Set of layers and protocols (*internal implementations and interfaces are hidden*).\n- **Protocol Stack:** Concrete list of protocols used by a system (one per layer).\n- **5 Key Layer Design Issues:** **Addressing** (identifying endpoints), **Error Control** (detecting/correcting errors), **Flow Control** (matching sender/receiver speeds), **Multiplexing** (sharing connections), and **Routing** (choosing paths).\n\n### Connection-Oriented vs. Connectionless Services ($6$ Subtypes)\n\n| Model | Analogy | $3$ Service Subtypes & Examples |\n| :--- | :--- | :--- |\n| **Connection-Oriented** | Telephone (establish $\\rightarrow$ use $\\rightarrow$ release) | 1. **Reliable message stream** (sequence of pages)<br>2. **Reliable byte stream** (remote login)<br>3. **Unreliable connection** (digitized voice) |\n| **Connectionless** | Postal system (independent datagrams) | 1. **Unreliable datagram** (electronic junk mail)<br>2. **Acknowledged datagram** (registered mail)<br>3. **Request-reply** (database query) |\n\n### Services (Vertical) vs. Protocols (Horizontal)\n\n```mermaid\nflowchart TD\n    subgraph HostA[\"Host A\"]\n        LA1[\"Layer N+1 (Service User)\"]:::user\n        LA0[\"Layer N (Service Provider)\"]:::prov\n        LA1 <-->|\"Service (Vertical Interface)\"| LA0\n    end\n\n    subgraph HostB[\"Host B\"]\n        LB1[\"Layer N+1 (Service User)\"]:::user\n        LB0[\"Layer N (Service Provider)\"]:::prov\n        LB1 <-->|\"Service (Vertical Interface)\"| LB0\n    end\n\n    LA0 <-->|\"Protocol (Horizontal Peer Rules)\"| LB0\n\n    classDef user fill:#e0f2fe,stroke:#0284c7,stroke-width:1.5px,color:#0f172a\n    classDef prov fill:#f3e8ff,stroke:#9333ea,stroke-width:1.5px,color:#0f172a\n```\n\n- **Decoupling Benefit:** A **service** defines *what* operations a layer offers upward; a **protocol** defines *how* peers exchange packets. Upgrading a protocol does not break upper-layer service users.\n\n---\n\n> [!WARNING] Common Mistakes\n> - **Confusing Wireless with Mobile:** Wireless refers to the *medium* (no cables); mobile refers to *movement*. A hotel-jack laptop is **mobile + wired**, while an office Wi-Fi desktop is **wireless + fixed**.\n> - **Including Hosts in the WAN Subnet:** The **communication subnet** consists *only* of transmission lines and switching elements (routers) — customer **hosts** sit outside it.\n> - **Mixing Up Services and Protocols:** **Services** are *vertical* (interface primitives between adjacent layers on one host); **Protocols** are *horizontal* (packet formats/rules between peer layers on different hosts).\n> - **Assuming Broadcast Needs Routing:** Broadcast networks use a single shared channel, so **routing algorithms** are only needed in **point-to-point** networks.\n\n---\n\n## Active Recall Check\n\n1. **How does a wireless network differ from a mobile network? Give one example of a network that is wireless but not mobile.**\n<details><summary>Show Answer</summary>\n<strong>Wireless</strong> describes the transmission medium (radio/infrared instead of cables), whereas <strong>mobile</strong> means the user/device physically moves locations. Example of <strong>wireless but not mobile</strong>: a desktop LAN connected via Wi-Fi inside an older, unwired building.\n</details>\n\n2. **What are the two components of a WAN's communication subnet, and why are hosts excluded?**\n<details><summary>Show Answer</summary>\nThe communication subnet consists of <strong>transmission lines</strong> (copper, fiber, radio) and <strong>switching elements (routers)</strong>. Customer <strong>hosts</strong> are excluded because they run user applications and sit at the edge, delegating packet forwarding to the ISP/telco subnet.\n</details>\n\n3. **Why is decoupling a layer's service from its protocol critical in network architecture?**\n<details><summary>Show Answer</summary>\nBecause a <strong>service</strong> defines <em>what</em> operations Layer $N$ offers to Layer $N+1$ (vertical interface), while a <strong>protocol</strong> defines <em>how</em> Layer-$N$ peers exchange packets (horizontal rules). Decoupling allows engineers to replace or upgrade a layer's protocol without rewriting upper-layer software.\n</details>\n\n4. **Contrast static vs. dynamic channel allocation in LANs.**\n<details><summary>Show Answer</summary>\n<strong>Static allocation</strong> divides time/bandwidth into fixed round-robin slots, which wastes capacity whenever a node is idle. <strong>Dynamic allocation</strong> assigns the channel on demand, either <strong>centralized</strong> (via a bus arbitration unit) or <strong>decentralized</strong> (each node decides independently).\n</details>",
+      "diagrams": [
+        {
+          "id": "ch01-concept-map",
+          "kind": "mermaid",
+          "title": "Chapter 1 Big-Picture Concept Map",
+          "source": "flowchart TD\n    Root[\"Chapter 1: Computer Networks\"]:::root\n    subgraph Foundations[\"1. Foundations & Applications\"]\n        Def[\"Nodes + Comm Links\"]:::found\n        Hist[\"1948 UNIVAC -> 1969 ARPANET -> 1991 WWW\"]:::found\n        Apps[\"Home Apps & 5 E-Commerce Types\"]:::found\n        Mob[\"Wireless vs. Mobile Matrix\"]:::found\n    end\n    subgraph Hardware[\"2. Network Hardware\"]\n        Trans[\"Broadcast vs. Point-to-Point\"]:::hw\n        Scale[\"Scale: PAN, LAN, MAN, WAN, Internet\"]:::hw\n        LAN[\"LAN: Bus/Ring & Channel Allocation\"]:::hw\n        WAN[\"WAN: Hosts + Comm Subnet\"]:::hw\n    end\n    subgraph Software[\"3. Network Software\"]\n        Layers[\"Protocol Hierarchies & Encapsulation\"]:::sw\n        Issues[\"5 Layer Design Issues\"]:::sw\n        Conn[\"Connection-Oriented vs. Connectionless\"]:::sw\n        Svc[\"Vertical Services vs. Horizontal Protocols\"]:::sw\n    end\n    Root --> Def\n    Def --> Hist --> Apps --> Mob\n    Root --> Trans\n    Trans --> Scale --> LAN --> WAN\n    Root --> Layers\n    Layers --> Issues --> Conn --> Svc\n    classDef root fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#0f172a\n    classDef found fill:#fef3c7,stroke:#d97706,stroke-width:1.5px,color:#0f172a\n    classDef hw fill:#dcfce7,stroke:#16a34a,stroke-width:1.5px,color:#0f172a\n    classDef sw fill:#f3e8ff,stroke:#9333ea,stroke-width:1.5px,color:#0f172a",
+          "caption": "Vertical top-down map of Chapter 1 topics"
+        },
+        {
+          "id": "ch01-protocol-hierarchy",
+          "kind": "excalidraw",
+          "title": "Protocol Hierarchy & Services vs. Protocols",
+          "file": "assets/diagrams/cn-ch01-protocol-hierarchy.excalidraw",
+          "caption": "Hand-drawn style diagram generated via Excalidraw MCP"
+        },
+        {
+          "id": "ch01-wan-subnet",
+          "kind": "mermaid",
+          "title": "WAN Hosts & Communication Subnet",
+          "source": "flowchart TD\n    H1[\"Sending Host (Segments Packets)\"]:::host --> R1[\"Router A\"]:::router\n    subgraph Subnet[\"Communication Subnet (ISP / Telco)\"]\n        R1 --> R2[\"Router B\"]:::router\n        R1 --> R3[\"Router C\"]:::router\n        R2 --> R4[\"Router D\"]:::router\n        R3 --> R5[\"Router E\"]:::router\n        R4 --> R5\n    end\n    R5 --> H2[\"Receiving Host (Reassembles)\"]:::host\n    classDef host fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#0f172a\n    classDef router fill:#dcfce7,stroke:#16a34a,stroke-width:1.5px,color:#0f172a",
+          "caption": "Packet segmentation, local router forwarding, and reassembly"
+        }
+      ],
+      "exam_refs": [
+        "Semester V"
+      ],
+      "tags": [
+        "#computer-networks",
+        "#introduction",
+        "#gate",
+        "#os"
+      ],
+      "source_ref": {
+        "file": "/home/no/Projects/revision/computer networks/T1-Introduction.pdf",
+        "line_start": 3,
+        "line_end": 55,
+        "content_hash": "sha256:618d11557dd9780864c998af7f53eb2ab844aa3dbeef0628904ac5e8212db658"
+      },
+      "created_at": "2026-11-28T09:31:03Z",
+      "updated_at": "2026-11-28T11:02:50Z",
+      "retention": {
+        "interval_days": 1,
+        "status": "new",
+        "last_reviewed_at": null,
+        "next_review_at": "2026-11-28T09:31:03Z",
+        "review_count": 0,
+        "history": []
+      }
+    },
+    {
+      "id": "db-redis-pubsub-study-guide",
+      "deck_id": "db-redis-pubsub",
+      "profile_id": "mohit",
+      "subject": "Database",
+      "category": "Pub/Sub",
+      "topic_path": [
+        "Redis",
+        "Pub/Sub"
+      ],
+      "type": "study_note",
+      "review_status": "verified",
+      "title": "Redis Pub/Sub — Visual Study Guide",
+      "prompt": "Complete **visual study guide** for **Redis Pub/Sub** (Notifications, Fire-and-Forget Architecture, `ioredis` Publisher/Subscriber Code, and Pub/Sub vs. Queues).",
+      "answer": "See `study_notes`, `obsidian_ref` (`Database/Redis - Pub-Sub & Core Architecture.md`), and attached `diagrams` (vertical `flowchart TD` concept map, `sequenceDiagram` delivery flow, and Excalidraw architecture diagram).",
+      "obsidian_ref": "Database/Redis - Pub-Sub & Core Architecture.md",
+      "study_notes": "# Redis — Pub/Sub & Real-Time Messaging Architecture\n\n> [!ABSTRACT] Core Idea\n> **Redis Pub/Sub** is an ultra-fast, **fire-and-forget** messaging pattern built into Redis. **Publishers** emit messages to named **channels**, and Redis immediately broadcasts each message to all **currently connected subscribers** listening on that channel. Because Redis does **not** store Pub/Sub messages, **inactive/disconnected subscribers** miss messages sent while offline.\n\n---\n\n## Big-Picture Visual Map\n\n```mermaid\nflowchart TD\n    Root[\"Redis Pub/Sub System\"]:::root\n    subgraph Core[\"1. Core Concepts\"]\n        Notif[\"Broad Notifications (UI, Email, DB)\"]:::core\n        Pub[\"Publisher (Express API / Worker)\"]:::core\n        Chan[\"Named Channels (notifications, orders)\"]:::core\n        Sub[\"Subscribers (Active vs Inactive)\"]:::core\n    end\n    subgraph Mechanics[\"2. Delivery Mechanics\"]\n        FF[\"Fire-and-Forget (No Persistence)\"]:::mech\n        Fan[\"1-to-N Real-Time Fan-Out\"]:::mech\n        Comp[\"Time Complexity: O(N + M)\"]:::mech\n    end\n    subgraph Tradeoffs[\"3. When to Use What\"]\n        PS[\"Redis Pub/Sub: Live Ephemeral\"]:::trade\n        Queue[\"BullMQ / Lists: Persistent Jobs\"]:::trade\n    end\n    Root --> Notif --> Pub --> Chan --> Sub\n    Root --> FF --> Fan --> Comp\n    Root --> PS --> Queue\n    classDef root fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#0f172a\n    classDef core fill:#fef3c7,stroke:#d97706,stroke-width:1.5px,color:#0f172a\n    classDef mech fill:#dcfce7,stroke:#16a34a,stroke-width:1.5px,color:#0f172a\n    classDef trade fill:#f3e8ff,stroke:#9333ea,stroke-width:1.5px,color:#0f172a\n```\n\n---\n\n## Redis Pub/Sub vs. Message Queues\n\n| Feature | Redis Pub/Sub | Redis Lists / BullMQ | Redis Streams |\n| :--- | :--- | :--- | :--- |\n| **Delivery** | 1-to-N broadcast | 1-to-1 competing consumers | 1-to-N consumer groups |\n| **Persistence** | None (ephemeral) | Yes (until completed) | Yes (append-only log) |\n| **Offline Clients** | Misses messages | Processed on reconnect | Replayed from last ID |\n| **Complexity** | $O(N + M)$ | $O(1)$ push/pop | $O(1)$ append |\n\n> [!WARNING] Common Mistakes\n> - Never use Pub/Sub for critical persistent jobs (emails, payments); use **BullMQ** or **Redis Streams**.\n> - Always use **separate** `new Redis()` instances for `publisher` and `subscriber` (`.subscribe()` locks the connection into subscriber mode).\n> - Always `JSON.stringify()` on publish and `JSON.parse()` on receive.",
+      "diagrams": [
+        {
+          "id": "redis-pubsub-concept-map",
+          "kind": "mermaid",
+          "title": "Redis Pub/Sub Big-Picture Map",
+          "source": "flowchart TD\n    Root[\"Redis Pub/Sub System\"]:::root\n    subgraph Core[\"1. Core Concepts\"]\n        Notif[\"Broad Notifications (UI, Email, DB)\"]:::core\n        Pub[\"Publisher (Express API / Worker)\"]:::core\n        Chan[\"Named Channels (notifications, orders)\"]:::core\n        Sub[\"Subscribers (Active vs Inactive)\"]:::core\n    end\n    subgraph Mechanics[\"2. Delivery Mechanics\"]\n        FF[\"Fire-and-Forget (No Persistence)\"]:::mech\n        Fan[\"1-to-N Real-Time Fan-Out\"]:::mech\n        Comp[\"Time Complexity: O(N + M)\"]:::mech\n    end\n    subgraph Tradeoffs[\"3. When to Use What\"]\n        PS[\"Redis Pub/Sub: Live Ephemeral\"]:::trade\n        Queue[\"BullMQ / Lists: Persistent Jobs\"]:::trade\n    end\n    Root --> Notif --> Pub --> Chan --> Sub\n    Root --> FF --> Fan --> Comp\n    Root --> PS --> Queue\n    classDef root fill:#e0f2fe,stroke:#0284c7,stroke-width:2px,color:#0f172a\n    classDef core fill:#fef3c7,stroke:#d97706,stroke-width:1.5px,color:#0f172a\n    classDef mech fill:#dcfce7,stroke:#16a34a,stroke-width:1.5px,color:#0f172a\n    classDef trade fill:#f3e8ff,stroke:#9333ea,stroke-width:1.5px,color:#0f172a",
+          "caption": "Vertical concept map of Redis Pub/Sub"
+        },
+        {
+          "id": "redis-pubsub-sequence",
+          "kind": "mermaid",
+          "title": "Redis Pub/Sub Delivery Sequence",
+          "source": "sequenceDiagram\n    participant API as Publisher (api.js)\n    participant Redis as Redis Channel (notifications)\n    participant SubA as Subscriber A (Active)\n    participant SubC as Subscriber C (Offline)\n    SubA->>Redis: SUBSCRIBE notifications\n    Note over SubC: Disconnected\n    API->>Redis: PUBLISH notifications JSON\n    Redis-->>SubA: Deliver immediately\n    Redis--xSubC: Dropped (offline)\n    Redis-->>API: receivers = 1",
+          "caption": "Active vs. offline subscriber delivery flow"
+        },
+        {
+          "id": "redis-pubsub-excalidraw",
+          "kind": "excalidraw",
+          "title": "Redis Pub/Sub Architecture Sketch",
+          "file": "assets/diagrams/db-redis-pubsub-architecture.excalidraw",
+          "caption": "Pastel Excalidraw architecture diagram (Publisher -> Redis Channels -> Active vs. Inactive Subscribers)"
+        }
+      ],
+      "tags": [
+        "#database",
+        "#redis",
+        "#pubsub",
+        "#system-design"
+      ],
+      "source_ref": {
+        "file": "https://youtu.be/0Y6PbN4NEz0",
+        "line_start": 1,
+        "line_end": 379,
+        "content_hash": "sha256:7a1963a63d0ffde574789e4f591a9eb396a739b6ebbd9fd8b8fc4a8125fea664"
+      },
+      "created_at": "2026-11-28T12:12:45Z",
+      "updated_at": "2026-11-28T12:12:45Z",
+      "retention": {
+        "interval_days": 1,
+        "status": "new",
+        "last_reviewed_at": null,
+        "next_review_at": "2026-11-28T12:12:45Z",
+        "review_count": 0,
+        "history": []
+      }
+    },
+    {
+      "id": "db-redis-pubsub-qa-bank",
+      "deck_id": "db-redis-pubsub",
+      "profile_id": "mohit",
+      "subject": "Database",
+      "category": "Pub/Sub",
+      "topic_path": [
+        "Redis",
+        "Pub/Sub"
+      ],
+      "type": "conceptual",
+      "review_status": "verified",
+      "title": "Redis Pub/Sub — Complete Interview, Exam & System-Design Q&A Bank (14 Deep Questions)",
+      "prompt": "### Redis Pub/Sub — Deep Question Bank (14 Questions)\n\nAnswer each question thoroughly before revealing the solution:\n\n1. **Core Semantics:** What happens to messages published on a Redis Pub/Sub channel while a subscriber is disconnected/inactive, and why?\n2. **Subscriber Mode:** Why must you create two separate `new Redis()` instances (`publisher` and `subscriber`) in `ioredis` instead of reusing one connection?\n3. **Publish Return Value:** What does `await publisher.publish(\"notifications\", JSON.stringify(payload))` return, and how can an API use it?\n4. **Payload Design:** Why should you `JSON.stringify` lightweight metadata (IDs/titles) instead of publishing full database records?\n5. **Time Complexity:** What is the time complexity of `PUBLISH <channel> <message>`, and what do $N$ and $M$ represent?\n6. **System Design — Queue vs. Pub/Sub:** Compare **Redis Pub/Sub**, **BullMQ / Redis Lists**, **Redis Streams**, and **Apache Kafka** for reliability and delivery semantics.\n7. **System Design — Hybrid Notifications:** How do you combine a **Database**, **Redis Pub/Sub**, and **WebSockets** so users get instant live notifications *and* never miss notifications while offline?\n8. **Failure Mode — Slow Consumers & Backpressure:** What happens inside Redis when a subscriber reads slower than a publisher writes, and how does `client-output-buffer-limit pubsub` prevent an OOM crash?\n9. **Cluster Scaling:** Why does classic `PUBLISH` become a bottleneck in a multi-node **Redis Cluster**, and how does **Sharded Pub/Sub (`SPUBLISH` / `SSUBSCRIBE`)** in Redis 7+ fix it?\n10. **Pattern Subscriptions (`PSUBSCRIBE`):** How does `PSUBSCRIBE order:*` work, and what happens if a client subscribes to both `orders.created` and `order:*`?\n11. **Ordering Guarantees:** Does Redis Pub/Sub guarantee message ordering? When can ordering break in distributed systems?\n12. **Cache Invalidation Use Case:** Why is Redis Pub/Sub ideal for invalidating in-memory L1 caches (local app RAM caches) across 20 backend servers?\n13. **Security & Isolation:** How can you prevent a compromised service from publishing or subscribing to sensitive Redis channels?\n14. **Delivery Semantics:** Is Redis Pub/Sub *at-most-once*, *at-least-once*, or *exactly-once* delivery? Explain why.",
+      "answer": "### Detailed Answers & Term Explanations\n\n#### 1. Disconnected / Inactive Subscribers\n- **Answer:** Messages are **permanently dropped**. Redis Pub/Sub is **ephemeral** (*stored only in RAM during transit, never written to disk*) and **fire-and-forget** (*publisher sends without waiting for acknowledgments or storing history*).\n- **Takeaway:** Only currently connected (**active**) subscribers receive the message.\n\n#### 2. Dedicated Connection for Subscriber Mode\n- **Answer:** Calling `.subscribe()` puts that TCP connection into **subscriber mode** (*a restricted protocol state where the client can only issue Pub/Sub commands like `SUBSCRIBE`, `UNSUBSCRIBE`, `PSUBSCRIBE`, `PING`, and `QUIT`*).\n- Attempting `GET`, `SET`, or `PUBLISH` on a subscribed client throws an error—so `api.js` creates a separate `publisher = new Redis(...)`.\n\n#### 3. Return Value of `publisher.publish()`\n- **Answer:** It returns an **integer** (`receivers`) equal to the number of **active subscribers** that received the message at that instant (e.g., `0` if nobody is listening).\n- **Use case:** Monitoring/observability or triggering an offline fallback (e.g., sending a push notification or email if `receivers === 0`).\n\n#### 4. Payload Serialization & Size\n- **Answer:** Redis channels transmit raw strings/bytes. Always `JSON.stringify(payload)` on publish and `JSON.parse(message)` on receive.\n- **Keep payloads small:** Send lightweight IDs/timestamps rather than huge blobs; large payloads spike **network bandwidth** and **client output buffers** across every fan-out subscriber.\n\n#### 5. Time Complexity of `PUBLISH`\n- **Answer:** $$O(N + M)$$\n  - $N$ = number of clients subscribed to that exact `<channel>`.\n  - $M$ = total number of **pattern subscriptions** (`PSUBSCRIBE`) across all clients in the Redis instance.\n\n#### 6. System Design: Pub/Sub vs. BullMQ vs. Streams vs. Kafka\n- **Redis Pub/Sub:** Ephemeral **1-to-N fan-out** (*one message copied to all active listeners*). Zero persistence.\n- **BullMQ / Redis Lists:** Persistent **1-to-1 competing consumers** (*multiple workers pull from one queue; only one worker executes each job, with retries*).\n- **Redis Streams:** Persistent **append-only log** with **consumer groups** (*workers share a stream and send **ACKs** [acknowledgments] so crashed workers can replay un-ACKed messages*).\n- **Apache Kafka:** Distributed, disk-backed partitioned log for massive throughput and multi-day/week replay.\n\n#### 7. System Design: Hybrid Notification Architecture (DB + Pub/Sub + WebSockets)\n1. **Persist first:** Write the notification (`status: unread`) to PostgreSQL/MongoDB (**source of truth**).\n2. **Publish lightweight event:** `PUBLISH user:42:notifications '{notifId, title}'`.\n3. **WebSocket Gateway Fan-Out:** Stateless API/WS servers hold user **WebSockets** (*persistent two-way TCP connections*). The server holding user `42`'s socket pushes the live toast immediately.\n4. **Offline Fallback:** If user `42` is offline, the Redis message is harmlessly dropped—when the user opens the app later, it fetches `unread` rows from the DB.\n\n#### 8. Slow Consumers, Backpressure & OOM Protection\n- **Backpressure** (*when a downstream consumer reads slower than the upstream producer sends, causing unread data to pile up*): Redis stores outgoing messages per subscriber in a **client output buffer** (*per-client RAM queue*).\n- Because Redis doesn't throttle publishers, a stalled subscriber can cause an **OOM** (*Out Of Memory*) crash.\n- **Protection:** `client-output-buffer-limit pubsub 32mb 8mb 60` (default) forcefully **disconnects** any subscriber whose buffer hits `32 MB` or stays above `8 MB` for `60s`.\n\n#### 9. Cluster Scaling: Classic `PUBLISH` vs. Sharded Pub/Sub (`SPUBLISH`)\n- **Classic Bottleneck:** In a **Redis Cluster** (*data split across multiple shards*), `PUBLISH` broadcasts every message to **all $K$ nodes**, even nodes with zero subscribers—causing $O(K)$ inter-node network amplification.\n- **Sharded Pub/Sub (Redis 7+):** Uses **hash slots** (`CRC16(channel) % 16384`, *deterministic mapping of a channel to 1 of 16,384 logical slots*) so `SPUBLISH` routes **only** to the single shard owning that channel.\n\n#### 10. Pattern Subscriptions (`PSUBSCRIBE`) & Duplicate Delivery\n- `PSUBSCRIBE order:*` matches any channel matching the glob pattern.\n- **Gotcha:** If a single client subscribes to both `order:created` (`SUBSCRIBE`) and `order:*` (`PSUBSCRIBE`), Redis delivers the message **twice** to that client—once as a `message` event and once as a `pmessage` event.\n\n#### 11. Ordering Guarantees\n- **Single-node / Single-publisher:** Redis is single-threaded for command execution, so messages published sequentially on one connection are delivered in **strict FIFO order** (*First-In, First-Out*).\n- **Multi-publisher:** Two separate API servers publishing concurrently have no global clock guarantee—network jitter between API servers and Redis can reorder their events.\n\n#### 12. L1 Cache Invalidation Across App Servers\n- **Why Pub/Sub fits:** If 20 Node.js servers each keep a fast in-memory L1 cache (e.g., config/feature flags), an admin update can `PUBLISH cache:invalidate 'feature_flags'`. All 20 servers drop their stale local cache in $< 1\text{ ms}$.\n- **Note:** Pair with a short **TTL** (*Time-To-Live*, automatic expiration) as a safety net in case a server briefly disconnected during the publish.\n\n#### 13. Security & Channel Isolation (Redis ACLs)\n- Use **Redis ACLs** (*Access Control Lists*, per-user permission rules in Redis 6+) with channel patterns, e.g. `ACL SETUSER notif-worker on >pass ~* &notifications +subscribe -@all`, restricting that service to **only** subscribe to `notifications` and blocking all key reads/writes.\n\n#### 14. Delivery Semantics\n- Redis Pub/Sub provides **at-most-once delivery** (*a message is delivered 0 or 1 times, never retried*).\n- If a subscriber's TCP connection drops mid-flight or the process crashes before handling `on('message')`, the message is lost—unlike **at-least-once** systems (BullMQ, Redis Streams with ACKs, Kafka).",
+      "tags": [
+        "#database",
+        "#redis",
+        "#pubsub",
+        "#system-design",
+        "#interview"
+      ],
+      "source_ref": {
+        "file": "https://youtu.be/0Y6PbN4NEz0",
+        "line_start": 1,
+        "line_end": 379,
+        "content_hash": "sha256:97b3848055af53da4410f65c6aabf1e1fa8c32aaa81137e3127c538c0bf69360"
+      },
+      "created_at": "2026-11-28T12:39:10Z",
+      "updated_at": "2026-11-28T12:39:10Z",
+      "retention": {
+        "interval_days": 1,
+        "status": "new",
+        "last_reviewed_at": null,
+        "next_review_at": "2026-11-28T12:39:10Z",
         "review_count": 0,
         "history": []
       }
