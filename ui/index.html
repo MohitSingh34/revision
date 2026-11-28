@@ -1,0 +1,3386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Revision Cards — Local Study &amp; Editor</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+
+      --bg-light: #f6f7fb;
+      --bg-dark: #0d1117;
+      --surface-light: #ffffff;
+      --surface-dark: #141922;
+      --surface-2-light: #eef1f7;
+      --surface-2-dark: #1b2230;
+      --border-light: #d5dbe6;
+      --border-dark: #283244;
+      --text-light: #161b22;
+      --text-dark: #e6edf3;
+      --muted-light: #57606a;
+      --muted-dark: #8b949e;
+      --accent-light: #b45309;
+      --accent-dark: #f0b429;
+      --accent-fg-light: #ffffff;
+      --accent-fg-dark: #11151c;
+      --green-light: #15803d;
+      --green-dark: #4ade80;
+      --red-light: #b91c1c;
+      --red-dark: #f87171;
+      --blue-light: #1d4ed8;
+      --blue-dark: #60a5fa;
+
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --surface-2: var(--surface-2-light);
+      --border: var(--border-light);
+      --text: var(--text-light);
+      --muted: var(--muted-light);
+      --accent: var(--accent-light);
+      --accent-fg: var(--accent-fg-light);
+      --green: var(--green-light);
+      --red: var(--red-light);
+      --blue: var(--blue-light);
+      --scrollbar-track: #e9edf4;
+      --scrollbar-thumb: #8a94a6;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --surface-2: var(--surface-2-dark);
+        --border: var(--border-dark);
+        --text: var(--text-dark);
+        --muted: var(--muted-dark);
+        --accent: var(--accent-dark);
+        --accent-fg: var(--accent-fg-dark);
+        --green: var(--green-dark);
+        --red: var(--red-dark);
+        --blue: var(--blue-dark);
+        --scrollbar-track: #141922;
+        --scrollbar-thumb: #4b5565;
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --surface-2: light-dark(var(--surface-2-light), var(--surface-2-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+        --text: light-dark(var(--text-light), var(--text-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --accent: light-dark(var(--accent-light), var(--accent-dark));
+        --accent-fg: light-dark(var(--accent-fg-light), var(--accent-fg-dark));
+        --green: light-dark(var(--green-light), var(--green-dark));
+        --red: light-dark(var(--red-light), var(--red-dark));
+        --blue: light-dark(var(--blue-light), var(--blue-dark));
+        --scrollbar-track: light-dark(#e9edf4, #141922);
+        --scrollbar-thumb: light-dark(#6b7280, #64748b);
+      }
+    }
+
+    :root {
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+      accent-color: var(--accent);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    code, pre, .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-mark {
+      color: var(--accent);
+      font-family: ui-monospace, monospace;
+    }
+
+    .status-pill {
+      font-size: 0.75rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+
+    .status-pill.ok { color: var(--green); border-color: var(--green); }
+    .status-pill.warn { color: var(--accent); border-color: var(--accent); }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    button, .btn {
+      font: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 0.45rem 0.8rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    button:hover { border-color: var(--accent); }
+    button.primary {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: var(--accent);
+    }
+    button.danger { color: var(--red); }
+    button.danger:hover { border-color: var(--red); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 1.25rem;
+      display: grid;
+      gap: 1rem;
+    }
+
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 0.65rem;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.7rem 0.9rem;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-top: 0.15rem;
+    }
+
+    .filters {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.65rem;
+      align-items: end;
+    }
+
+    .filter-group label {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+    }
+
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%;
+      font: inherit;
+      font-size: 0.88rem;
+      padding: 0.45rem 0.6rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 92px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.84rem;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 1rem;
+      align-items: start;
+    }
+
+    @media (max-width: 880px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .sidebar-stack {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .topic-tree {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.5rem;
+      max-height: 36vh;
+      overflow-y: auto;
+      display: grid;
+      gap: 0.25rem;
+    }
+
+    .tree-header {
+      padding: 0.2rem 0.35rem 0.45rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .tree-node {
+      display: grid;
+      gap: 0.15rem;
+    }
+
+    .tree-children {
+      margin-left: 0.85rem;
+      padding-left: 0.5rem;
+      border-left: 1px solid var(--border);
+      display: grid;
+      gap: 0.15rem;
+    }
+
+    .tree-row {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .tree-toggle {
+      background: transparent;
+      border: 0;
+      padding: 0.15rem 0.25rem;
+      font-size: 0.72rem;
+      color: var(--muted);
+      min-width: 1.25rem;
+      justify-content: center;
+    }
+
+    .tree-btn {
+      flex: 1;
+      justify-content: space-between;
+      background: transparent;
+      border: 1px solid transparent;
+      padding: 0.25rem 0.45rem;
+      font-size: 0.8rem;
+      font-weight: 500;
+      text-align: left;
+      border-radius: 5px;
+    }
+
+    .tree-btn:hover { background: var(--surface-2); border-color: var(--border); }
+    .tree-btn.active {
+      background: var(--surface-2);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .tree-count {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-family: ui-monospace, monospace;
+    }
+
+    .main-column {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .breadcrumbs {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.5rem 0.75rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .crumb-trail {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.25rem;
+      font-size: 0.82rem;
+    }
+
+    .crumb-btn {
+      background: transparent;
+      border: 0;
+      padding: 0.15rem 0.4rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .crumb-btn:hover { color: var(--accent); }
+    .crumb-btn.current { color: var(--text); font-weight: 700; }
+    .crumb-sep { color: var(--muted); font-size: 0.8rem; }
+
+    .card-list {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      max-height: 48vh;
+      overflow-y: auto;
+    }
+
+    .list-header {
+      padding: 0.65rem 0.85rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      position: sticky;
+      top: 0;
+      background: var(--surface);
+    }
+
+    .list-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid var(--border);
+      border-radius: 0;
+      padding: 0.65rem 0.85rem;
+      display: grid;
+      gap: 0.25rem;
+    }
+
+    .list-item:hover { background: var(--surface-2); border-color: var(--border); }
+    .list-item.active {
+      background: var(--surface-2);
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+
+    .list-item-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .list-item-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .study-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .topic-bar {
+      height: 5px;
+      background: var(--accent);
+    }
+
+    .study-inner {
+      padding: 1.25rem;
+      display: grid;
+      gap: 1rem;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      align-items: center;
+    }
+
+    .badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.16rem 0.5rem;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+
+    .badge.type { color: var(--accent); border-color: var(--accent); }
+    .badge.verified { color: var(--green); border-color: var(--green); }
+    .badge.flagged { color: var(--red); border-color: var(--red); }
+    .badge.exam { color: var(--blue); border-color: var(--blue); }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.25rem;
+      line-height: 1.3;
+    }
+
+    .md-body {
+      display: grid;
+      gap: 0.65rem;
+      font-size: 0.96rem;
+    }
+
+    .md-body p { margin: 0; }
+    .md-body ul, .md-body ol { margin: 0; padding-left: 1.35rem; }
+    .md-body pre {
+      margin: 0;
+      padding: 0.85rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0b0e14;
+      color: #e6edf3;
+      overflow-x: auto;
+      font-size: 0.84rem;
+      line-height: 1.45;
+    }
+
+    .md-body code.inline {
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 0.86em;
+    }
+
+    .cloze-blank {
+      display: inline-block;
+      padding: 0 0.45rem;
+      border-radius: 4px;
+      border: 1px dashed var(--accent);
+      color: var(--accent);
+      font-weight: 700;
+      background: var(--surface-2);
+    }
+
+    .mcq-options {
+      display: grid;
+      gap: 0.45rem;
+    }
+
+    .mcq-option {
+      display: flex;
+      gap: 0.6rem;
+      align-items: flex-start;
+      padding: 0.55rem 0.75rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+
+    .mcq-option.correct { border-color: var(--green); }
+    .mcq-option.wrong { border-color: var(--red); }
+
+    .nat-box {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .nat-box input { max-width: 220px; }
+
+    .answer-section {
+      border-top: 1px solid var(--border);
+      padding-top: 1rem;
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .section-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+    }
+
+    .notes-callout {
+      border-left: 3px solid var(--blue);
+      background: var(--surface-2);
+      padding: 0.7rem 0.9rem;
+      border-radius: 0 6px 6px 0;
+      display: grid;
+      gap: 0.35rem;
+    }
+
+    .retention-panel {
+      border-top: 1px solid var(--border);
+      padding-top: 1rem;
+      display: grid;
+      gap: 0.6rem;
+    }
+
+    .interval-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(66px, 1fr));
+      gap: 0.4rem;
+    }
+
+    .interval-btn {
+      justify-content: center;
+      padding: 0.45rem 0.35rem;
+      font-size: 0.8rem;
+    }
+
+    .interval-btn.current {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .empty-state {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 2.2rem 1.25rem;
+      text-align: center;
+      display: grid;
+      gap: 0.8rem;
+      justify-items: center;
+    }
+
+    dialog {
+      max-width: 720px;
+      width: calc(100% - 2rem);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      padding: 0;
+    }
+
+    dialog::backdrop {
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(2px);
+    }
+
+    .dialog-form {
+      padding: 1.15rem;
+      display: grid;
+      gap: 0.85rem;
+    }
+
+    .dialog-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.65rem;
+    }
+
+    .dialog-header h2 {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.65rem;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .hint {
+      display: block;
+      color: var(--muted);
+      font-size: 0.74rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .error-msg {
+      display: none;
+      color: var(--red);
+      font-size: 0.78rem;
+      margin-top: 0.25rem;
+    }
+
+    :is(input, select, textarea):is(:user-invalid, .user-invalid-fallback) {
+      border-color: var(--red);
+    }
+
+    :is(input, select, textarea):is(:user-invalid, .user-invalid-fallback) + .error-msg {
+      display: block;
+    }
+
+    .dialog-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.5rem;
+      border-top: 1px solid var(--border);
+      padding-top: 0.75rem;
+    }
+
+    .audio-notes-panel {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.75rem;
+      background: #0d1117;
+      display: grid;
+      gap: 0.55rem;
+    }
+
+    .audio-notes-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .audio-note-list {
+      display: grid;
+      gap: 0.45rem;
+    }
+
+    .audio-note-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.45rem 0.6rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      flex-wrap: wrap;
+    }
+
+    .audio-note-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      min-width: 0;
+    }
+
+    .audio-note-label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .audio-note-sub {
+      font-size: 0.74rem;
+      font-family: var(--font-mono);
+      color: var(--muted);
+    }
+
+    .audio-note-actions {
+      display: flex;
+      gap: 0.35rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .seekbar-shell {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #0d1117;
+      padding: 0.6rem;
+      display: grid;
+      gap: 0.5rem;
+    }
+
+    .seekbar-scroll {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: #080b10;
+      position: relative;
+    }
+
+    .seekbar-canvas {
+      display: block;
+      height: 110px;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .seekbar-toolbar {
+      display: flex;
+      gap: 0.45rem;
+      align-items: center;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+    }
+
+    .audio-status-line {
+      font-size: 0.8rem;
+      font-family: var(--font-mono);
+      color: var(--muted);
+      min-height: 1.2em;
+    }
+
+    .audio-status-line.rec { color: var(--red); }
+    .audio-status-line.warn { color: var(--amber); }
+    .audio-status-line.ok { color: var(--green); }
+
+    .export-group {
+      display: inline-flex;
+      gap: 0.25rem;
+      align-items: center;
+    }
+
+    .export-group select {
+      min-height: 32px;
+      padding: 0.25rem 0.45rem;
+      font-size: 0.82rem;
+    }
+
+    #audioEditorDialog {
+      --ed-scale: 1;
+      position: fixed;
+      margin: 0;
+      right: 1rem;
+      bottom: 1rem;
+      left: auto;
+      top: auto;
+      width: min(560px, calc(100vw - 2rem));
+      min-width: 250px;
+      min-height: 250px;
+      max-width: calc(100vw - 16px);
+      max-height: calc(100vh - 16px);
+      overflow: hidden;
+      z-index: 900;
+      font-size: calc(14px * var(--ed-scale));
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.7);
+    }
+
+    #audioEditorDialog[open] {
+      display: flex;
+      flex-direction: column;
+    }
+
+    #audioEditorDialog .dialog-form {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65em;
+      overflow-y: auto;
+      padding: 0.85em;
+    }
+
+    #audioEditorDialog .dialog-header {
+      cursor: move;
+      user-select: none;
+      touch-action: none;
+      flex: 0 0 auto;
+      padding-bottom: 0.45em;
+      gap: 0.5em;
+    }
+
+    #audioEditorDialog .dialog-header h2 {
+      font-size: 1.05em;
+      line-height: 1.25;
+      min-width: 0;
+    }
+
+    #audioEditorDialog .form-row,
+    #audioEditorDialog .seekbar-toolbar,
+    #audioEditorDialog .dialog-footer,
+    #audioEditorDialog .audio-status-line {
+      flex: 0 0 auto;
+    }
+
+    #audioEditorDialog label {
+      font-size: 0.82em;
+    }
+
+    #audioEditorDialog input[type="text"],
+    #audioEditorDialog select {
+      font-size: 0.88em;
+      padding: 0.35em 0.55em;
+      min-height: 0;
+    }
+
+    #audioEditorDialog button {
+      font-size: 0.85em;
+      padding: 0.34em 0.65em;
+      min-height: 0;
+      border-radius: 5px;
+    }
+
+    #audioEditorDialog .seekbar-toolbar {
+      gap: 0.35em;
+      font-size: 0.88em;
+    }
+
+    #audioEditorDialog .seekbar-toolbar input[type="range"] {
+      width: 6.5em !important;
+    }
+
+    #audioEditorDialog .audio-status-line {
+      font-size: 0.8em;
+    }
+
+    #audioEditorDialog .dialog-footer {
+      padding-top: 0.55em;
+      gap: 0.45em;
+    }
+
+    #audioEditorDialog .seekbar-shell {
+      flex: 1 1 auto;
+      min-height: 6.5em;
+      padding: 0.5em;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4em;
+    }
+
+    #audioEditorDialog .seekbar-scroll {
+      flex: 1 1 auto;
+      min-height: 2.8em;
+      overflow-x: auto;
+      overflow-y: hidden;
+      display: flex;
+      align-items: stretch;
+    }
+
+    #audioEditorDialog .seekbar-canvas {
+      height: 100%;
+      min-height: 2.8em;
+    }
+
+    #audioEditorDialog .resize-handle {
+      position: absolute;
+      z-index: 20;
+      touch-action: none;
+    }
+
+    #audioEditorDialog .resize-n { top: 0; left: 10px; right: 10px; height: 6px; cursor: n-resize; }
+    #audioEditorDialog .resize-s { bottom: 0; left: 10px; right: 10px; height: 6px; cursor: s-resize; }
+    #audioEditorDialog .resize-e { top: 10px; bottom: 10px; right: 0; width: 6px; cursor: e-resize; }
+    #audioEditorDialog .resize-w { top: 10px; bottom: 10px; left: 0; width: 6px; cursor: w-resize; }
+    #audioEditorDialog .resize-nw { top: 0; left: 0; width: 12px; height: 12px; cursor: nw-resize; }
+    #audioEditorDialog .resize-ne { top: 0; right: 0; width: 12px; height: 12px; cursor: ne-resize; }
+    #audioEditorDialog .resize-sw { bottom: 0; left: 0; width: 12px; height: 12px; cursor: sw-resize; }
+    #audioEditorDialog .resize-se { bottom: 0; right: 0; width: 12px; height: 12px; cursor: se-resize; }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">&gt; revision-db</span>
+      <span id="connStatus" class="status-pill">No file loaded</span>
+    </div>
+    <div class="actions">
+      <button type="button" id="btnOpenDisk" title="Open revision-db.json with direct save-back in Chrome">Open Live File</button>
+      <label class="btn" for="fileImport">Import JSON</label>
+      <input id="fileImport" type="file" accept=".json,application/json" class="visually-hidden">
+      <div class="export-group">
+        <select id="exportMode" aria-label="Export format">
+          <option value="json">JSON only</option>
+          <option value="audio">Audio only (.zip)</option>
+          <option value="zip">Both (.zip)</option>
+        </select>
+        <button type="button" id="btnExport">Export</button>
+      </div>
+      <button type="button" id="btnVerifyAll">Verify All Drafts</button>
+      <button type="button" id="btnNewCard" class="primary">+ New Card</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="stats-bar" aria-label="Database summary">
+      <div class="stat-card"><div class="stat-label">Total Cards</div><div class="stat-value" id="statTotal">0</div></div>
+      <div class="stat-card"><div class="stat-label">Due Now</div><div class="stat-value" id="statDue">0</div></div>
+      <div class="stat-card"><div class="stat-label">Draft</div><div class="stat-value" id="statDraft">0</div></div>
+      <div class="stat-card"><div class="stat-label">Verified</div><div class="stat-value" id="statVerified">0</div></div>
+      <div class="stat-card"><div class="stat-label">Mastered (90d+)</div><div class="stat-value" id="statMastered">0</div></div>
+    </section>
+
+    <section class="filters" aria-label="Filter cards">
+      <div class="filter-group">
+        <label for="fProfile">Profile</label>
+        <select id="fProfile"><option value="">All profiles</option></select>
+      </div>
+      <div class="filter-group">
+        <label for="fSubject">Subject</label>
+        <select id="fSubject"><option value="">All subjects</option></select>
+      </div>
+      <div class="filter-group">
+        <label for="fTag">#Tag</label>
+        <select id="fTag"><option value="">All #tags</option></select>
+      </div>
+      <div class="filter-group">
+        <label for="fExam">Exam</label>
+        <select id="fExam"><option value="">All exams</option></select>
+      </div>
+      <div class="filter-group">
+        <label for="fStatus">Review Status</label>
+        <select id="fStatus">
+          <option value="">All</option>
+          <option value="draft">Draft</option>
+          <option value="verified">Verified</option>
+          <option value="flagged">Flagged</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="fDue">Queue</label>
+        <select id="fDue">
+          <option value="all">All Cards</option>
+          <option value="due">Due Only</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="fSearch">Search</label>
+        <input id="fSearch" type="text" placeholder="Title, prompt, notes...">
+      </div>
+    </section>
+
+    <section class="layout">
+      <div class="sidebar-stack">
+        <nav class="topic-tree" aria-label="Subjects and nested topics">
+          <div class="tree-header">
+            <span>Topics Tree</span>
+            <button type="button" id="btnClearTopic" style="padding: 0.12rem 0.4rem; font-size: 0.7rem;">All</button>
+          </div>
+          <div id="topicTreeBody"></div>
+        </nav>
+
+        <aside class="card-list" aria-label="Filtered cards">
+          <div class="list-header">
+            <span id="listCount">0 cards</span>
+            <button type="button" id="btnDeleteSubject" class="danger" style="padding: 0.2rem 0.5rem; font-size: 0.72rem;" disabled>Delete Subject</button>
+          </div>
+          <div id="cardListBody"></div>
+        </aside>
+      </div>
+
+      <div class="main-column">
+        <div class="breadcrumbs" aria-label="Topic breadcrumb">
+          <div id="breadcrumbTrail" class="crumb-trail"></div>
+          <button type="button" id="btnDeleteTopic" class="danger hidden" style="padding: 0.2rem 0.5rem; font-size: 0.74rem;">Delete Topic Branch</button>
+        </div>
+        <section id="viewerPane" aria-live="polite"></section>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="cardDialog" closedby="any" aria-labelledby="cardDialogTitle">
+    <form id="cardForm" class="dialog-form" novalidate>
+      <div class="dialog-header">
+        <h2 id="cardDialogTitle">Edit Card</h2>
+        <button type="button" id="btnCloseCardDialog">Close</button>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="eProfile">Profile ID</label>
+          <span id="eProfileHint" class="hint">Lowercase slug, e.g. mohit</span>
+          <input id="eProfile" type="text" required pattern="[a-z0-9][a-z0-9\-_]*" aria-describedby="eProfileHint" data-error="eProfileErr">
+          <div id="eProfileErr" class="error-msg"><span role="img" aria-label="Error">❌</span> Use lowercase letters, numbers, - or _.</div>
+        </div>
+        <div class="field">
+          <label for="eSubject">Subject</label>
+          <span id="eSubjectHint" class="hint">e.g. Computer Networks, Java</span>
+          <input id="eSubject" type="text" required aria-describedby="eSubjectHint" data-error="eSubjectErr">
+          <div id="eSubjectErr" class="error-msg"><span role="img" aria-label="Error">❌</span> Subject is required.</div>
+        </div>
+        <div class="field">
+          <label for="eTopicPath">Topic / Subtopic Path</label>
+          <span id="eTopicHint" class="hint">Use / for sublevels, e.g. Network Layer / ARP / Packet Format</span>
+          <input id="eTopicPath" type="text" list="topicPathList" required aria-describedby="eTopicHint" data-error="eCatErr">
+          <datalist id="topicPathList"></datalist>
+          <div id="eCatErr" class="error-msg"><span role="img" aria-label="Error">❌</span> Topic path is required.</div>
+        </div>
+        <div class="field">
+          <label for="eType">Card Type</label>
+          <select id="eType">
+            <option value="conceptual">conceptual</option>
+            <option value="code_analysis">code_analysis</option>
+            <option value="coding">coding</option>
+            <option value="mcq">mcq</option>
+            <option value="msq">msq</option>
+            <option value="nat">nat</option>
+            <option value="cloze">cloze</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="eReviewStatus">Review Status</label>
+          <select id="eReviewStatus">
+            <option value="draft">draft</option>
+            <option value="verified">verified</option>
+            <option value="flagged">flagged</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="eLanguage">Language (optional)</label>
+          <input id="eLanguage" type="text" placeholder="java, python, sql...">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="eTitle">Title</label>
+        <input id="eTitle" type="text" required data-error="eTitleErr">
+        <div id="eTitleErr" class="error-msg"><span role="img" aria-label="Error">❌</span> Title is required.</div>
+      </div>
+
+      <div class="field">
+        <label for="ePrompt">Prompt (Markdown / code / {{c1::cloze}})</label>
+        <textarea id="ePrompt" required data-error="ePromptErr"></textarea>
+        <div id="ePromptErr" class="error-msg"><span role="img" aria-label="Error">❌</span> Prompt cannot be empty.</div>
+      </div>
+
+      <div id="mcqFields" class="form-grid hidden">
+        <div class="field">
+          <label for="eOptions">Options (one per line)</label>
+          <textarea id="eOptions" placeholder="Option A&#10;Option B&#10;Option C&#10;Option D"></textarea>
+        </div>
+        <div class="field">
+          <label for="eCorrectOptions">Correct Option Indices (0-based, comma separated)</label>
+          <input id="eCorrectOptions" type="text" placeholder="e.g. 2 or 0,1">
+        </div>
+      </div>
+
+      <div id="natFields" class="form-grid hidden">
+        <div class="field">
+          <label for="eNatValue">Exact Value</label>
+          <input id="eNatValue" type="number" step="any">
+        </div>
+        <div class="field">
+          <label for="eNatMin">Min Tolerance</label>
+          <input id="eNatMin" type="number" step="any">
+        </div>
+        <div class="field">
+          <label for="eNatMax">Max Tolerance</label>
+          <input id="eNatMax" type="number" step="any">
+        </div>
+        <div class="field">
+          <label for="eNatUnit">Unit (optional)</label>
+          <input id="eNatUnit" type="text" placeholder="bytes, ms, units...">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="eAnswer">Answer / Explanation (Markdown)</label>
+        <textarea id="eAnswer" required data-error="eAnswerErr"></textarea>
+        <div id="eAnswerErr" class="error-msg"><span role="img" aria-label="Error">❌</span> Answer cannot be empty.</div>
+      </div>
+
+      <div class="field">
+        <label for="eNotes">Personal Notes (preserved across AI re-merges)</label>
+        <textarea id="eNotes" placeholder="Mnemonics, shortcuts, extra exam tips..."></textarea>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="eTags">#Tags (comma or space separated)</label>
+          <input id="eTags" type="text" placeholder="#arp, #gate, #must-know">
+        </div>
+        <div class="field">
+          <label for="eExams">Exam Refs (comma separated)</label>
+          <input id="eExams" type="text" placeholder="GATE-CS-2025, SSC-CGL-2024">
+        </div>
+      </div>
+
+      <div class="dialog-footer">
+        <button type="button" id="btnCancelCard">Cancel</button>
+        <button type="submit" class="primary">Save Card</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="confirmDialog" closedby="any" aria-labelledby="confirmTitle">
+    <form method="dialog" class="dialog-form">
+      <div class="dialog-header">
+        <h2 id="confirmTitle">Confirm Action</h2>
+        <button type="submit" value="cancel">Close</button>
+      </div>
+      <p id="confirmMessage" style="margin: 0;"></p>
+      <div class="dialog-footer">
+        <button type="submit" value="cancel">Cancel</button>
+        <button type="submit" value="confirm" class="danger">Delete</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="audioEditorDialog" aria-labelledby="audioDialogTitle">
+    <div class="resize-handle resize-n" data-dir="n"></div>
+    <div class="resize-handle resize-s" data-dir="s"></div>
+    <div class="resize-handle resize-e" data-dir="e"></div>
+    <div class="resize-handle resize-w" data-dir="w"></div>
+    <div class="resize-handle resize-nw" data-dir="nw"></div>
+    <div class="resize-handle resize-ne" data-dir="ne"></div>
+    <div class="resize-handle resize-sw" data-dir="sw"></div>
+    <div class="resize-handle resize-se" data-dir="se"></div>
+    <div class="dialog-form">
+      <div class="dialog-header">
+        <h2 id="audioDialogTitle">Voice Recording Editor</h2>
+        <button type="button" id="btnAudioClose">Close</button>
+      </div>
+
+      <div class="form-row">
+        <div class="field">
+          <label for="audioLabelInput">Recording Label</label>
+          <input id="audioLabelInput" type="text" placeholder="e.g. Voice Note 1">
+        </div>
+        <div class="field">
+          <label for="audioQualitySelect">Quality / Size Preset (WAV Mono)</label>
+          <select id="audioQualitySelect">
+            <option value="16000">16 kHz · ~1.9 MB/min (~0.032 MB/s)</option>
+            <option value="24000" selected>24 kHz · ~2.9 MB/min (~0.048 MB/s)</option>
+            <option value="44100">44.1 kHz · ~5.3 MB/min (~0.088 MB/s)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="seekbar-shell">
+        <div class="seekbar-toolbar">
+          <button type="button" id="btnAudioZoomOut" title="Zoom out">Zoom -</button>
+          <input id="audioZoomRange" type="range" min="1" max="16" step="0.5" value="1" aria-label="Seekbar zoom" style="width: 110px;">
+          <button type="button" id="btnAudioZoomIn" title="Zoom in">Zoom +</button>
+          <span id="audioTimeReadout" style="font-family: var(--font-mono); color: var(--muted); margin-left: auto;">00:00.0 / 00:00.0</span>
+        </div>
+
+        <div class="seekbar-scroll" id="audioSeekbarScroll">
+          <canvas id="audioSeekbarCanvas" class="seekbar-canvas" width="680" height="110"></canvas>
+        </div>
+
+        <div class="seekbar-toolbar">
+          <button type="button" id="btnAudioSetStart">Set Start</button>
+          <button type="button" id="btnAudioSetEnd">Set End</button>
+          <button type="button" id="btnAudioClearSel">Clear Selection</button>
+          <button type="button" id="btnAudioJumpEnd">Jump to End</button>
+          <span id="audioSelReadout" style="font-family: var(--font-mono); color: var(--muted); margin-left: auto;">Selection: none</span>
+        </div>
+      </div>
+
+      <div class="seekbar-toolbar">
+        <button type="button" id="btnAudioRecord" class="primary">Record</button>
+        <button type="button" id="btnAudioPlay">Play</button>
+        <button type="button" id="btnAudioDeleteRange" class="danger">Delete Range</button>
+        <button type="button" id="btnAudioUndo">Undo (0)</button>
+        <button type="button" id="btnAudioRedo">Redo (0)</button>
+      </div>
+
+      <div id="audioStatusLine" class="audio-status-line"></div>
+
+      <div class="dialog-footer">
+        <button type="button" id="btnAudioCancel">Cancel</button>
+        <button type="button" id="btnAudioSave" class="primary">Save Recording</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+    const ALLOWED_INTERVALS = [1, 2, 3, 4, 5, 7, 15, 30, 90, 180, 360];
+    const SCHEMA_VERSION = '1.2.0';
+
+    let db = {
+      schema_version: SCHEMA_VERSION,
+      exported_at: new Date().toISOString().replace(/\.\d{3}Z$/, 'Z'),
+      allowed_intervals_days: [...ALLOWED_INTERVALS],
+      profiles: [],
+      decks: [],
+      cards: []
+    };
+
+    let serverMode = false;
+    let fileHandle = null;
+    let selectedCardId = null;
+    let answerRevealed = false;
+    let editingCardId = null;
+    let activeTopicPath = [];
+    const collapsedTreeKeys = new Set();
+
+    const $ = (id) => document.getElementById(id);
+
+    function nowIso() {
+      return new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
+    }
+
+    function addDaysIso(iso, days) {
+      const dt = new Date(iso);
+      dt.setUTCDate(dt.getUTCDate() + days);
+      return dt.toISOString().replace(/\.\d{3}Z$/, 'Z');
+    }
+
+    function slugify(str) {
+      return (str || '')
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9-_]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'item';
+    }
+
+    function parseTopicPath(raw) {
+      return String(raw || '').split(/[/>]/).map((s) => s.trim()).filter(Boolean);
+    }
+
+    function cardTopicPath(card) {
+      if (Array.isArray(card.topic_path) && card.topic_path.length) {
+        return card.topic_path.map((s) => String(s).trim()).filter(Boolean);
+      }
+      return card.category ? [card.category.trim()] : [];
+    }
+
+    function matchesTopicPrefix(path, prefix) {
+      if (!prefix.length) return true;
+      if (path.length < prefix.length) return false;
+      return prefix.every((seg, idx) => path[idx].toLowerCase() === seg.toLowerCase());
+    }
+
+    function normalizeTags(raw) {
+      const parts = String(raw || '').split(/[\s,]+/).map((s) => s.trim().toLowerCase()).filter(Boolean);
+      const seen = new Set();
+      const out = [];
+      for (const p of parts) {
+        const tag = p.startsWith('#') ? p : `#${p}`;
+        if (/^#[a-z0-9][a-z0-9-_]*$/.test(tag) && !seen.has(tag)) {
+          seen.add(tag);
+          out.push(tag);
+        }
+      }
+      return out;
+    }
+
+    function normalizeList(raw) {
+      const parts = String(raw || '').split(',').map((s) => s.trim()).filter(Boolean);
+      return [...new Set(parts)];
+    }
+
+    function topicHue(str) {
+      let h = 0;
+      for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) % 360;
+      return h;
+    }
+
+    function statusForInterval(days, count) {
+      if (count <= 0) return 'new';
+      if (days <= 5) return 'learning';
+      if (days <= 30) return 'familiar';
+      return 'mastered';
+    }
+
+    function setConnectionStatus(text, tone = '') {
+      const el = $('connStatus');
+      el.textContent = text;
+      el.className = `status-pill ${tone}`.trim();
+    }
+
+    async function persistDb() {
+      db.exported_at = nowIso();
+      if (serverMode) {
+        const res = await fetch('/api/db', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(db)
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          setConnectionStatus('Save failed: ' + (err.details?.[0] || err.error || res.status), 'warn');
+          return;
+        }
+        setConnectionStatus(`Saved to disk (${db.cards.length} cards)`, 'ok');
+      } else if (fileHandle) {
+        try {
+          const writable = await fileHandle.createWritable();
+          await writable.write(JSON.stringify(db, null, 2) + '\n');
+          await writable.close();
+          setConnectionStatus(`Saved to ${fileHandle.name} (${db.cards.length} cards)`, 'ok');
+        } catch (err) {
+          setConnectionStatus('File write blocked — use Export JSON', 'warn');
+        }
+      } else {
+        setConnectionStatus(`In memory (${db.cards.length} cards) — Export JSON to save`, 'warn');
+      }
+    }
+
+    // Safe DOM-only Markdown + code + cloze renderer (zero innerHTML / XSS-safe)
+    function renderInline(text, revealCloze) {
+      const frag = document.createDocumentFragment();
+      const pattern = /(\{\{c\d+::.+?\}\}|`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*)/g;
+      let lastIndex = 0;
+      let match;
+      while ((match = pattern.exec(text)) !== null) {
+        if (match.index > lastIndex) {
+          frag.append(document.createTextNode(text.slice(lastIndex, match.index)));
+        }
+        const token = match[0];
+        if (token.startsWith('{{c')) {
+          const inner = token.replace(/^\{\{c\d+::/, '').replace(/\}\}$/, '');
+          const span = document.createElement('span');
+          span.className = 'cloze-blank';
+          span.textContent = revealCloze ? inner : '[ ... ]';
+          frag.append(span);
+        } else if (token.startsWith('`')) {
+          const code = document.createElement('code');
+          code.className = 'inline';
+          code.textContent = token.slice(1, -1);
+          frag.append(code);
+        } else if (token.startsWith('**')) {
+          const strong = document.createElement('strong');
+          strong.textContent = token.slice(2, -2);
+          frag.append(strong);
+        } else if (token.startsWith('*')) {
+          const em = document.createElement('em');
+          em.textContent = token.slice(1, -1);
+          frag.append(em);
+        }
+        lastIndex = pattern.lastIndex;
+      }
+      if (lastIndex < text.length) {
+        frag.append(document.createTextNode(text.slice(lastIndex)));
+      }
+      return frag;
+    }
+
+    function renderMarkdown(mdText, revealCloze = true) {
+      const wrap = document.createElement('div');
+      wrap.className = 'md-body';
+      const lines = String(mdText || '').split(/\r?\n/);
+      let i = 0;
+
+      while (i < lines.length) {
+        const line = lines[i];
+        if (line.trim().startsWith('```')) {
+          const codeLines = [];
+          i++;
+          while (i < lines.length && !lines[i].trim().startsWith('```')) {
+            codeLines.push(lines[i]);
+            i++;
+          }
+          i++;
+          const pre = document.createElement('pre');
+          const code = document.createElement('code');
+          code.textContent = codeLines.join('\n');
+          pre.append(code);
+          wrap.append(pre);
+          continue;
+        }
+
+        if (/^\s*[-*]\s+/.test(line)) {
+          const ul = document.createElement('ul');
+          while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) {
+            const li = document.createElement('li');
+            li.append(renderInline(lines[i].replace(/^\s*[-*]\s+/, ''), revealCloze));
+            ul.append(li);
+            i++;
+          }
+          wrap.append(ul);
+          continue;
+        }
+
+        if (/^\s*\d+\.\s+/.test(line)) {
+          const ol = document.createElement('ol');
+          while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+            const li = document.createElement('li');
+            li.append(renderInline(lines[i].replace(/^\s*\d+\.\s+/, ''), revealCloze));
+            ol.append(li);
+            i++;
+          }
+          wrap.append(ol);
+          continue;
+        }
+
+        if (!line.trim()) {
+          i++;
+          continue;
+        }
+
+        const pLines = [];
+        while (
+          i < lines.length &&
+          lines[i].trim() &&
+          !lines[i].trim().startsWith('```') &&
+          !/^\s*[-*]\s+/.test(lines[i]) &&
+          !/^\s*\d+\.\s+/.test(lines[i])
+        ) {
+          pLines.push(lines[i]);
+          i++;
+        }
+        const p = document.createElement('p');
+        p.append(renderInline(pLines.join(' '), revealCloze));
+        wrap.append(p);
+      }
+      return wrap;
+    }
+
+    function populateFilterSelects() {
+      const setOptions = (select, values, placeholder) => {
+        const prev = select.value;
+        select.replaceChildren();
+        const def = document.createElement('option');
+        def.value = '';
+        def.textContent = placeholder;
+        select.append(def);
+        for (const v of values) {
+          const opt = document.createElement('option');
+          opt.value = v;
+          opt.textContent = v;
+          select.append(opt);
+        }
+        if (values.includes(prev)) select.value = prev;
+      };
+
+      const profiles = [...new Set(db.cards.map((c) => c.profile_id))].sort();
+      const subjects = [...new Set(db.cards.map((c) => c.subject))].sort();
+      const tags = [...new Set(db.cards.flatMap((c) => c.tags || []))].sort();
+      const exams = [...new Set(db.cards.flatMap((c) => c.exam_refs || []))].sort();
+
+      setOptions($('fProfile'), profiles, 'All profiles');
+      setOptions($('fSubject'), subjects, 'All subjects');
+      setOptions($('fTag'), tags, 'All #tags');
+      setOptions($('fExam'), exams, 'All exams');
+
+      const allPaths = [...new Set(db.cards.map((c) => cardTopicPath(c).join(' / ')).filter(Boolean))].sort();
+      const datalist = $('topicPathList');
+      datalist.replaceChildren();
+      for (const pathStr of allPaths) {
+        const opt = document.createElement('option');
+        opt.value = pathStr;
+        datalist.append(opt);
+      }
+
+      $('btnDeleteSubject').disabled = !$('fSubject').value;
+    }
+
+    function getFilteredCards(ignoreTopicFilter = false) {
+      const fProf = $('fProfile').value;
+      const fSubj = $('fSubject').value;
+      const fTag = $('fTag').value;
+      const fExam = $('fExam').value;
+      const fStatus = $('fStatus').value;
+      const fDue = $('fDue').value;
+      const q = $('fSearch').value.trim().toLowerCase();
+      const now = Date.now();
+
+      return db.cards.filter((c) => {
+        if (fProf && c.profile_id !== fProf) return false;
+        if (fSubj && c.subject !== fSubj) return false;
+        if (!ignoreTopicFilter && activeTopicPath.length && !matchesTopicPrefix(cardTopicPath(c), activeTopicPath)) {
+          return false;
+        }
+        if (fTag && !(c.tags || []).includes(fTag)) return false;
+        if (fExam && !(c.exam_refs || []).includes(fExam)) return false;
+        if (fStatus && c.review_status !== fStatus) return false;
+        if (fDue === 'due' && Date.parse(c.retention.next_review_at) > now) return false;
+        if (q) {
+          const hay = `${c.title} ${c.prompt} ${c.answer} ${c.notes || ''} ${cardTopicPath(c).join(' ')}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderTopicTree() {
+      const container = $('topicTreeBody');
+      container.replaceChildren();
+
+      const fProf = $('fProfile').value;
+      const fTag = $('fTag').value;
+      const fExam = $('fExam').value;
+      const fStatus = $('fStatus').value;
+      const fDue = $('fDue').value;
+      const now = Date.now();
+
+      const baseCards = db.cards.filter((c) => {
+        if (fProf && c.profile_id !== fProf) return false;
+        if (fTag && !(c.tags || []).includes(fTag)) return false;
+        if (fExam && !(c.exam_refs || []).includes(fExam)) return false;
+        if (fStatus && c.review_status !== fStatus) return false;
+        if (fDue === 'due' && Date.parse(c.retention.next_review_at) > now) return false;
+        return true;
+      });
+
+      if (!baseCards.length) {
+        const empty = document.createElement('div');
+        empty.style.padding = '0.45rem';
+        empty.style.fontSize = '0.8rem';
+        empty.style.color = 'var(--muted)';
+        empty.textContent = 'No subjects or topics yet.';
+        container.append(empty);
+        return;
+      }
+
+      const root = { children: new Map() };
+      for (const card of baseCards) {
+        if (!root.children.has(card.subject)) {
+          root.children.set(card.subject, { name: card.subject, count: 0, children: new Map(), subject: card.subject, path: [] });
+        }
+        const subjNode = root.children.get(card.subject);
+        subjNode.count += 1;
+
+        let curr = subjNode;
+        const tpath = cardTopicPath(card);
+        const acc = [];
+        for (const seg of tpath) {
+          acc.push(seg);
+          if (!curr.children.has(seg)) {
+            curr.children.set(seg, { name: seg, count: 0, children: new Map(), subject: card.subject, path: [...acc] });
+          }
+          curr = curr.children.get(seg);
+          curr.count += 1;
+        }
+      }
+
+      const activeSubj = $('fSubject').value;
+
+      function buildNodeEl(node) {
+        const wrap = document.createElement('div');
+        wrap.className = 'tree-node';
+        const key = `${node.subject}::${node.path.join('/')}`;
+        const hasChildren = node.children.size > 0;
+        const isCollapsed = collapsedTreeKeys.has(key);
+
+        const row = document.createElement('div');
+        row.className = 'tree-row';
+
+        if (hasChildren) {
+          const toggle = document.createElement('button');
+          toggle.type = 'button';
+          toggle.className = 'tree-toggle';
+          toggle.textContent = isCollapsed ? '▸' : '▾';
+          toggle.setAttribute('aria-label', isCollapsed ? `Expand ${node.name}` : `Collapse ${node.name}`);
+          toggle.addEventListener('click', () => {
+            if (collapsedTreeKeys.has(key)) collapsedTreeKeys.delete(key);
+            else collapsedTreeKeys.add(key);
+            renderTopicTree();
+          });
+          row.append(toggle);
+        } else {
+          const spacer = document.createElement('span');
+          spacer.className = 'tree-toggle';
+          spacer.textContent = '•';
+          row.append(spacer);
+        }
+
+        const isSelected =
+          activeSubj === node.subject &&
+          activeTopicPath.length === node.path.length &&
+          activeTopicPath.every((s, idx) => s.toLowerCase() === node.path[idx].toLowerCase());
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'tree-btn' + (isSelected ? ' active' : '');
+        const lbl = document.createElement('span');
+        lbl.textContent = node.name;
+        const cnt = document.createElement('span');
+        cnt.className = 'tree-count';
+        cnt.textContent = String(node.count);
+        btn.append(lbl, cnt);
+        btn.addEventListener('click', () => {
+          $('fSubject').value = node.subject;
+          activeTopicPath = [...node.path];
+          answerRevealed = false;
+          render();
+        });
+        row.append(btn);
+        wrap.append(row);
+
+        if (hasChildren && !isCollapsed) {
+          const kids = document.createElement('div');
+          kids.className = 'tree-children';
+          const sorted = [...node.children.values()].sort((a, b) => a.name.localeCompare(b.name));
+          for (const child of sorted) kids.append(buildNodeEl(child));
+          wrap.append(kids);
+        }
+        return wrap;
+      }
+
+      const sortedSubjects = [...root.children.values()].sort((a, b) => a.name.localeCompare(b.name));
+      for (const sNode of sortedSubjects) {
+        container.append(buildNodeEl(sNode));
+      }
+    }
+
+    function renderBreadcrumbs() {
+      const trail = $('breadcrumbTrail');
+      trail.replaceChildren();
+
+      const activeSubj = $('fSubject').value;
+      const addCrumb = (label, isCurrent, onClick) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'crumb-btn' + (isCurrent ? ' current' : '');
+        btn.textContent = label;
+        btn.addEventListener('click', onClick);
+        trail.append(btn);
+      };
+      const addSep = () => {
+        const sep = document.createElement('span');
+        sep.className = 'crumb-sep';
+        sep.textContent = '›';
+        trail.append(sep);
+      };
+
+      addCrumb('All Subjects', !activeSubj && !activeTopicPath.length, () => {
+        $('fSubject').value = '';
+        activeTopicPath = [];
+        answerRevealed = false;
+        render();
+      });
+
+      if (activeSubj) {
+        addSep();
+        addCrumb(activeSubj, !activeTopicPath.length, () => {
+          activeTopicPath = [];
+          answerRevealed = false;
+          render();
+        });
+        activeTopicPath.forEach((seg, idx) => {
+          addSep();
+          const subPath = activeTopicPath.slice(0, idx + 1);
+          addCrumb(seg, idx === activeTopicPath.length - 1, () => {
+            activeTopicPath = subPath;
+            answerRevealed = false;
+            render();
+          });
+        });
+      }
+
+      $('btnDeleteTopic').classList.toggle('hidden', !activeSubj || !activeTopicPath.length);
+    }
+
+    function renderStats() {
+      const now = Date.now();
+      const cards = db.cards;
+      $('statTotal').textContent = String(cards.length);
+      $('statDue').textContent = String(cards.filter((c) => Date.parse(c.retention.next_review_at) <= now).length);
+      $('statDraft').textContent = String(cards.filter((c) => c.review_status === 'draft').length);
+      $('statVerified').textContent = String(cards.filter((c) => c.review_status === 'verified').length);
+      $('statMastered').textContent = String(cards.filter((c) => c.retention.interval_days >= 90).length);
+    }
+
+    function renderList(filtered) {
+      $('listCount').textContent = `${filtered.length} card${filtered.length === 1 ? '' : 's'}`;
+      const body = $('cardListBody');
+      body.replaceChildren();
+
+      if (!filtered.length) {
+        const empty = document.createElement('div');
+        empty.style.padding = '1rem';
+        empty.style.color = 'var(--muted)';
+        empty.style.fontSize = '0.85rem';
+        empty.textContent = 'No cards match these filters.';
+        body.append(empty);
+        return;
+      }
+
+      if (!filtered.some((c) => c.id === selectedCardId)) {
+        selectedCardId = filtered[0].id;
+        answerRevealed = false;
+      }
+
+      for (const card of filtered) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'list-item' + (card.id === selectedCardId ? ' active' : '');
+
+        const title = document.createElement('div');
+        title.className = 'list-item-title';
+        title.textContent = card.title;
+
+        const meta = document.createElement('div');
+        meta.className = 'list-item-meta';
+        meta.textContent = `${cardTopicPath(card).join(' / ')} · ${card.type} · ${card.retention.interval_days}d · ${card.review_status}`;
+
+        btn.append(title, meta);
+        btn.addEventListener('click', () => {
+          selectedCardId = card.id;
+          answerRevealed = false;
+          render();
+        });
+        body.append(btn);
+      }
+    }
+
+    function renderViewer(filtered) {
+      const pane = $('viewerPane');
+      pane.replaceChildren();
+
+      const card = filtered.find((c) => c.id === selectedCardId);
+      if (!card) {
+        const box = document.createElement('div');
+        box.className = 'empty-state';
+        const h = document.createElement('h2');
+        h.style.margin = '0';
+        h.textContent = db.cards.length ? 'No matching cards' : 'Your database is empty';
+        const p = document.createElement('p');
+        p.style.margin = '0';
+        p.style.color = 'var(--muted)';
+        p.textContent = db.cards.length
+          ? 'Adjust filters above or create a new card.'
+          : 'Open revision-db.json, generate cards from your PDF, or click + New Card.';
+        const cta = document.createElement('button');
+        cta.type = 'button';
+        cta.className = 'primary';
+        cta.textContent = '+ Create First Card';
+        cta.addEventListener('click', () => openCardDialog(null));
+        box.append(h, p, cta);
+        pane.append(box);
+        return;
+      }
+
+      const shell = document.createElement('article');
+      shell.className = 'study-card';
+
+      const bar = document.createElement('div');
+      bar.className = 'topic-bar';
+      bar.style.background = `hsl(${topicHue(cardTopicPath(card)[0] || card.category)} 72% 52%)`;
+      shell.append(bar);
+
+      const inner = document.createElement('div');
+      inner.className = 'study-inner';
+
+      const topRow = document.createElement('div');
+      topRow.className = 'badge-row';
+
+      const badges = document.createElement('div');
+      badges.className = 'badges';
+      const addBadge = (text, cls = '') => {
+        const b = document.createElement('span');
+        b.className = `badge ${cls}`.trim();
+        b.textContent = text;
+        badges.append(b);
+      };
+      addBadge(card.type, 'type');
+      addBadge(card.subject);
+      addBadge(cardTopicPath(card).join(' › '));
+      if (card.language) addBadge(card.language);
+      addBadge(card.review_status, card.review_status);
+      for (const ex of card.exam_refs || []) addBadge(ex, 'exam');
+
+      const cardActions = document.createElement('div');
+      cardActions.className = 'actions';
+
+      const btnVerify = document.createElement('button');
+      btnVerify.type = 'button';
+      btnVerify.textContent = card.review_status === 'verified' ? 'Flag' : 'Verify';
+      btnVerify.addEventListener('click', async () => {
+        card.review_status = card.review_status === 'verified' ? 'flagged' : 'verified';
+        card.updated_at = nowIso();
+        await persistDb();
+        render();
+      });
+
+      const btnEdit = document.createElement('button');
+      btnEdit.type = 'button';
+      btnEdit.textContent = 'Edit';
+      btnEdit.addEventListener('click', () => openCardDialog(card));
+
+      const btnDelete = document.createElement('button');
+      btnDelete.type = 'button';
+      btnDelete.className = 'danger';
+      btnDelete.textContent = 'Delete';
+      btnDelete.addEventListener('click', () => confirmAction(`Delete card "${card.title}"?`, async () => {
+        db.cards = db.cards.filter((c) => c.id !== card.id);
+        await persistDb();
+        render();
+      }));
+
+      cardActions.append(btnVerify, btnEdit, btnDelete);
+      topRow.append(badges, cardActions);
+
+      const title = document.createElement('h2');
+      title.className = 'card-title';
+      title.textContent = card.title;
+
+      inner.append(topRow, title, renderMarkdown(card.prompt, answerRevealed || card.type !== 'cloze'));
+
+      if ((card.type === 'mcq' || card.type === 'msq') && Array.isArray(card.options)) {
+        const optsWrap = document.createElement('div');
+        optsWrap.className = 'mcq-options';
+        card.options.forEach((opt, idx) => {
+          const lbl = document.createElement('label');
+          lbl.className = 'mcq-option';
+          if (answerRevealed) {
+            if ((card.correct_options || []).includes(idx)) lbl.classList.add('correct');
+          }
+          const inp = document.createElement('input');
+          inp.type = card.type === 'mcq' ? 'radio' : 'checkbox';
+          inp.name = `opt-${card.id}`;
+          const span = document.createElement('span');
+          span.textContent = opt;
+          lbl.append(inp, span);
+          optsWrap.append(lbl);
+        });
+        inner.append(optsWrap);
+      }
+
+      if (card.type === 'nat' && card.numerical_answer) {
+        const natBox = document.createElement('div');
+        natBox.className = 'nat-box';
+        const natInp = document.createElement('input');
+        natInp.type = 'number';
+        natInp.step = 'any';
+        natInp.placeholder = 'Enter numerical answer';
+        const natFeedback = document.createElement('span');
+        natFeedback.style.fontSize = '0.85rem';
+        natInp.addEventListener('input', () => {
+          const val = Number(natInp.value);
+          if (!natInp.value) { natFeedback.textContent = ''; return; }
+          const na = card.numerical_answer;
+          const ok = (na.min != null && na.max != null)
+            ? (val >= na.min && val <= na.max)
+            : val === na.value;
+          natFeedback.textContent = ok ? 'Correct' : 'Try again';
+          natFeedback.style.color = ok ? 'var(--green)' : 'var(--red)';
+        });
+        natBox.append(natInp, natFeedback);
+        if (card.numerical_answer.unit) {
+          const u = document.createElement('span');
+          u.style.color = 'var(--muted)';
+          u.textContent = card.numerical_answer.unit;
+          natBox.append(u);
+        }
+        inner.append(natBox);
+      }
+
+      const revealBtn = document.createElement('button');
+      revealBtn.type = 'button';
+      revealBtn.textContent = answerRevealed ? 'HIDE ANSWER' : 'REVEAL ANSWER';
+      revealBtn.style.justifyContent = 'center';
+      revealBtn.addEventListener('click', () => {
+        answerRevealed = !answerRevealed;
+        renderViewer(getFilteredCards());
+      });
+      inner.append(revealBtn);
+
+      if (answerRevealed) {
+        const ansSec = document.createElement('div');
+        ansSec.className = 'answer-section';
+        const lbl = document.createElement('div');
+        lbl.className = 'section-label';
+        lbl.textContent = 'Answer';
+        ansSec.append(lbl, renderMarkdown(card.answer, true));
+
+        if (card.notes) {
+          const notesBox = document.createElement('div');
+          notesBox.className = 'notes-callout';
+          const nLbl = document.createElement('div');
+          nLbl.className = 'section-label';
+          nLbl.style.color = 'var(--blue)';
+          nLbl.textContent = 'Personal Notes';
+          notesBox.append(nLbl, renderMarkdown(card.notes, true));
+          ansSec.append(notesBox);
+        }
+        inner.append(ansSec);
+      }
+
+      inner.append(renderAudioNotesPanel(card));
+
+      const retPanel = document.createElement('div');
+      retPanel.className = 'retention-panel';
+      const rLbl = document.createElement('div');
+      rLbl.className = 'section-label';
+      rLbl.textContent = `Retention Interval (Current: ${card.retention.interval_days}d · Next due: ${card.retention.next_review_at.slice(0, 10)})`;
+
+      const grid = document.createElement('div');
+      grid.className = 'interval-grid';
+      for (const days of ALLOWED_INTERVALS) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'interval-btn' + (card.retention.interval_days === days ? ' current' : '');
+        b.textContent = `${days}d`;
+        b.addEventListener('click', async () => {
+          const ts = nowIso();
+          const prev = card.retention.interval_days;
+          card.retention.interval_days = days;
+          card.retention.last_reviewed_at = ts;
+          card.retention.next_review_at = addDaysIso(ts, days);
+          card.retention.review_count += 1;
+          card.retention.status = statusForInterval(days, card.retention.review_count);
+          card.retention.history.push({
+            reviewed_at: ts,
+            selected_interval_days: days,
+            previous_interval_days: prev
+          });
+          await persistDb();
+          render();
+        });
+        grid.append(b);
+      }
+      retPanel.append(rLbl, grid);
+      inner.append(retPanel);
+
+      const footer = document.createElement('div');
+      footer.className = 'tag-row';
+      const tagText = (card.tags || []).join(' ');
+      const srcText = card.source_ref ? ` · Source: ${card.source_ref.file} (L${card.source_ref.line_start}-${card.source_ref.line_end})` : '';
+      footer.textContent = `${tagText}${srcText}`;
+      inner.append(footer);
+
+      shell.append(inner);
+      pane.append(shell);
+    }
+
+    function render() {
+      populateFilterSelects();
+      renderTopicTree();
+      renderBreadcrumbs();
+      const filtered = getFilteredCards();
+      renderStats();
+      renderList(filtered);
+      renderViewer(filtered);
+    }
+
+    // Dialog light-dismiss fallback for browsers without closedby attribute support
+    for (const dlg of document.querySelectorAll('dialog')) {
+      if (!('closedBy' in HTMLDialogElement.prototype)) {
+        dlg.addEventListener('click', (event) => {
+          if (event.target !== dlg) return;
+          const rect = dlg.getBoundingClientRect();
+          const inside = rect.top <= event.clientY && event.clientY <= rect.top + rect.height &&
+                         rect.left <= event.clientX && event.clientX <= rect.left + rect.width;
+          if (!inside) dlg.close();
+        });
+      }
+    }
+
+    // Form interaction-aware validation ARIA sync + fallback
+    const syncFieldValidation = (el) => {
+      if (!el.matches?.('input, select, textarea')) return;
+      const valid = el.validity.valid;
+      el.classList.toggle('user-invalid-fallback', !valid);
+      el.setAttribute('aria-invalid', valid ? 'false' : 'true');
+      const errId = el.dataset.error;
+      if (errId) {
+        const ids = (el.getAttribute('aria-describedby') || '').split(/\s+/).filter((id) => id && id !== errId);
+        if (!valid) ids.push(errId);
+        if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
+        else el.removeAttribute('aria-describedby');
+      }
+    };
+
+    $('cardForm').addEventListener('blur', (e) => syncFieldValidation(e.target), true);
+    $('cardForm').addEventListener('input', (e) => {
+      if (e.target.getAttribute('aria-invalid') === 'true') syncFieldValidation(e.target);
+    });
+
+    function toggleTypeFields() {
+      const t = $('eType').value;
+      $('mcqFields').classList.toggle('hidden', t !== 'mcq' && t !== 'msq');
+      $('natFields').classList.toggle('hidden', t !== 'nat');
+    }
+    $('eType').addEventListener('change', toggleTypeFields);
+
+    function openCardDialog(card) {
+      editingCardId = card ? card.id : null;
+      $('cardDialogTitle').textContent = card ? `Edit Card (${card.id})` : 'Create New Card';
+      $('cardForm').reset();
+      $('cardForm').querySelectorAll('input, select, textarea').forEach((el) => {
+        el.classList.remove('user-invalid-fallback');
+        el.setAttribute('aria-invalid', 'false');
+      });
+
+      $('eProfile').value = card ? card.profile_id : ($('fProfile').value || db.profiles[0]?.id || 'mohit');
+      $('eSubject').value = card ? card.subject : ($('fSubject').value || '');
+      $('eTopicPath').value = card
+        ? cardTopicPath(card).join(' / ')
+        : (activeTopicPath.length ? activeTopicPath.join(' / ') : '');
+      $('eType').value = card ? card.type : 'conceptual';
+      $('eReviewStatus').value = card ? card.review_status : 'verified';
+      $('eLanguage').value = card?.language || '';
+      $('eTitle').value = card ? card.title : '';
+      $('ePrompt').value = card ? card.prompt : '';
+      $('eAnswer').value = card ? card.answer : '';
+      $('eNotes').value = card?.notes || '';
+      $('eTags').value = card ? (card.tags || []).join(', ') : '';
+      $('eExams').value = card ? (card.exam_refs || []).join(', ') : '';
+      $('eOptions').value = card?.options ? card.options.join('\n') : '';
+      $('eCorrectOptions').value = card?.correct_options ? card.correct_options.join(',') : '';
+      $('eNatValue').value = card?.numerical_answer?.value ?? '';
+      $('eNatMin').value = card?.numerical_answer?.min ?? '';
+      $('eNatMax').value = card?.numerical_answer?.max ?? '';
+      $('eNatUnit').value = card?.numerical_answer?.unit ?? '';
+
+      toggleTypeFields();
+      $('cardDialog').showModal();
+    }
+
+    $('btnCloseCardDialog').addEventListener('click', () => $('cardDialog').close());
+    $('btnCancelCard').addEventListener('click', () => $('cardDialog').close());
+
+    $('cardForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fields = [...$('cardForm').querySelectorAll('input, select, textarea')];
+      let allValid = true;
+      for (const f of fields) {
+        syncFieldValidation(f);
+        if (!f.validity.valid) allValid = false;
+      }
+      const topicPath = parseTopicPath($('eTopicPath').value);
+      if (!topicPath.length) {
+        allValid = false;
+        $('eTopicPath').setCustomValidity('Enter at least one topic');
+        syncFieldValidation($('eTopicPath'));
+      } else {
+        $('eTopicPath').setCustomValidity('');
+      }
+      if (!allValid) {
+        const firstBad = fields.find((f) => !f.validity.valid);
+        firstBad?.focus();
+        return;
+      }
+
+      const ts = nowIso();
+      const profileId = $('eProfile').value.trim();
+      const subject = $('eSubject').value.trim();
+      const ctype = $('eType').value;
+
+      if (!db.profiles.some((p) => p.id === profileId)) {
+        db.profiles.push({
+          id: profileId,
+          name: profileId.charAt(0).toUpperCase() + profileId.slice(1),
+          created_at: ts
+        });
+      }
+
+      let deck = db.decks.find((d) => d.profile_id === profileId && d.subject.toLowerCase() === subject.toLowerCase());
+      if (!deck) {
+        const deckId = `${profileId}-${slugify(subject)}`;
+        deck = {
+          id: deckId,
+          title: `${profileId}'s ${subject} Notes`,
+          profile_id: profileId,
+          subject,
+          created_at: ts
+        };
+        db.decks.push(deck);
+      }
+
+      const payload = {
+        id: editingCardId || `${deck.id}-${String(db.cards.length + 1).padStart(4, '0')}`,
+        deck_id: deck.id,
+        profile_id: profileId,
+        subject,
+        category: topicPath[topicPath.length - 1],
+        topic_path: topicPath,
+        type: ctype,
+        review_status: $('eReviewStatus').value,
+        title: $('eTitle').value.trim(),
+        prompt: $('ePrompt').value.trim(),
+        answer: $('eAnswer').value.trim(),
+        tags: normalizeTags($('eTags').value),
+        edited_by_user: true,
+        updated_at: ts
+      };
+
+      const lang = $('eLanguage').value.trim();
+      if (lang) payload.language = lang;
+
+      const notes = $('eNotes').value.trim();
+      if (notes) payload.notes = notes;
+
+      const exams = normalizeList($('eExams').value);
+      if (exams.length) payload.exam_refs = exams;
+
+      if (ctype === 'mcq' || ctype === 'msq') {
+        payload.options = $('eOptions').value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+        payload.correct_options = $('eCorrectOptions').value.split(',').map((s) => Number(s.trim())).filter((n) => Number.isInteger(n));
+      } else if (ctype === 'nat') {
+        const nat = {};
+        if ($('eNatValue').value !== '') nat.value = Number($('eNatValue').value);
+        if ($('eNatMin').value !== '') nat.min = Number($('eNatMin').value);
+        if ($('eNatMax').value !== '') nat.max = Number($('eNatMax').value);
+        if ($('eNatUnit').value.trim()) nat.unit = $('eNatUnit').value.trim();
+        payload.numerical_answer = nat;
+      }
+
+      if (editingCardId) {
+        const idx = db.cards.findIndex((c) => c.id === editingCardId);
+        const prev = db.cards[idx];
+        payload.created_at = prev.created_at;
+        payload.retention = prev.retention;
+        if (prev.source_ref) payload.source_ref = prev.source_ref;
+        db.cards[idx] = payload;
+      } else {
+        while (db.cards.some((c) => c.id === payload.id)) {
+          payload.id = `${deck.id}-${Date.now().toString(36)}`;
+        }
+        payload.created_at = ts;
+        payload.retention = {
+          interval_days: 1,
+          status: 'new',
+          last_reviewed_at: null,
+          next_review_at: ts,
+          review_count: 0,
+          history: []
+        };
+        db.cards.push(payload);
+        selectedCardId = payload.id;
+      }
+
+      $('cardDialog').close();
+      await persistDb();
+      render();
+    });
+
+    function confirmAction(message, onConfirm) {
+      $('confirmMessage').textContent = message;
+      const dlg = $('confirmDialog');
+      dlg.onclose = async () => {
+        if (dlg.returnValue === 'confirm') await onConfirm();
+      };
+      dlg.showModal();
+    }
+
+    $('btnClearTopic').addEventListener('click', () => {
+      $('fSubject').value = '';
+      activeTopicPath = [];
+      answerRevealed = false;
+      render();
+    });
+
+    $('btnDeleteTopic').addEventListener('click', () => {
+      const subj = $('fSubject').value;
+      if (!subj || !activeTopicPath.length) return;
+      const label = activeTopicPath.join(' › ');
+      confirmAction(`Delete topic "${label}" (and all subtopics/cards under it) in "${subj}"?`, async () => {
+        const lowerSubj = subj.toLowerCase();
+        db.cards = db.cards.filter(
+          (c) => !(c.subject.toLowerCase() === lowerSubj && matchesTopicPrefix(cardTopicPath(c), activeTopicPath))
+        );
+        activeTopicPath = activeTopicPath.slice(0, -1);
+        await persistDb();
+        render();
+      });
+    });
+
+    $('btnDeleteSubject').addEventListener('click', () => {
+      const subj = $('fSubject').value;
+      if (!subj) return;
+      confirmAction(`Delete subject "${subj}" and ALL cards under it?`, async () => {
+        const lower = subj.toLowerCase();
+        const removedDeckIds = new Set(db.decks.filter((d) => d.subject.toLowerCase() === lower).map((d) => d.id));
+        db.decks = db.decks.filter((d) => !removedDeckIds.has(d.id));
+        db.cards = db.cards.filter((c) => c.subject.toLowerCase() !== lower && !removedDeckIds.has(c.deck_id));
+        $('fSubject').value = '';
+        activeTopicPath = [];
+        await persistDb();
+        render();
+      });
+    });
+
+    $('btnVerifyAll').addEventListener('click', async () => {
+      const ts = nowIso();
+      let changed = 0;
+      for (const c of db.cards) {
+        if (c.review_status === 'draft') {
+          c.review_status = 'verified';
+          c.updated_at = ts;
+          changed++;
+        }
+      }
+      if (changed > 0) {
+        await persistDb();
+        render();
+      }
+    });
+
+    $('btnNewCard').addEventListener('click', () => openCardDialog(null));
+
+    $('btnOpenDisk').addEventListener('click', async () => {
+      if (!('showOpenFilePicker' in window)) {
+        $('fileImport').click();
+        return;
+      }
+      try {
+        const [handle] = await window.showOpenFilePicker({
+          types: [{ description: 'JSON Database', accept: { 'application/json': ['.json'] } }]
+        });
+        fileHandle = handle;
+        const file = await handle.getFile();
+        db = JSON.parse(await file.text());
+        serverMode = false;
+        activeTopicPath = [];
+        setConnectionStatus(`Live file: ${handle.name} (${db.cards.length} cards)`, 'ok');
+        render();
+      } catch (_) {}
+    });
+
+    $('fileImport').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      db = JSON.parse(await file.text());
+      fileHandle = null;
+      activeTopicPath = [];
+      await persistDb();
+      render();
+      e.target.value = '';
+    });
+
+    $('btnExport').addEventListener('click', () => {
+      const mode = $('exportMode').value || 'json';
+      if (serverMode) {
+        const a = document.createElement('a');
+        a.href = `/api/export?mode=${encodeURIComponent(mode)}`;
+        a.download = mode === 'json' ? 'revision-db.json' : `revision-${mode}.zip`;
+        a.click();
+        return;
+      }
+      if (mode !== 'json') {
+        alert('Audio / ZIP export requires the local server (python3 scripts/serve_ui.py).');
+        return;
+      }
+      db.exported_at = nowIso();
+      const blob = new Blob([JSON.stringify(db, null, 2) + '\n'], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'revision-db.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    for (const id of ['fProfile', 'fSubject', 'fTag', 'fExam', 'fStatus', 'fDue', 'fSearch']) {
+      $(id).addEventListener(id === 'fSearch' ? 'input' : 'change', () => {
+        if (id === 'fSubject') activeTopicPath = [];
+        answerRevealed = false;
+        render();
+      });
+    }
+
+    // ==================== Voice Recordings & Seekbar Audio Editor ====================
+    let inlineAudioEl = null;
+    let inlinePlayingId = null;
+
+    function formatMs(ms) {
+      const totalSec = Math.max(0, ms / 1000);
+      const mins = Math.floor(totalSec / 60);
+      const secs = (totalSec % 60).toFixed(1).padStart(4, '0');
+      return `${String(mins).padStart(2, '0')}:${secs}`;
+    }
+
+    function stopInlineAudio() {
+      if (inlineAudioEl) {
+        inlineAudioEl.pause();
+        inlineAudioEl = null;
+      }
+      inlinePlayingId = null;
+    }
+
+    function renderAudioNotesPanel(card) {
+      const panel = document.createElement('div');
+      panel.className = 'audio-notes-panel';
+
+      const head = document.createElement('div');
+      head.className = 'audio-notes-head';
+      const lbl = document.createElement('div');
+      lbl.className = 'section-label';
+      lbl.textContent = `Voice Recordings (${(card.audio_notes || []).length})`;
+      const recNewBtn = document.createElement('button');
+      recNewBtn.type = 'button';
+      recNewBtn.textContent = '+ Record Voice Note';
+      recNewBtn.addEventListener('click', () => openAudioEditor(card, null));
+      head.append(lbl, recNewBtn);
+      panel.append(head);
+
+      if (!serverMode) {
+        const warn = document.createElement('div');
+        warn.className = 'audio-status-line warn';
+        warn.textContent = 'Standalone mode: run python3 scripts/serve_ui.py to save/play audio files on disk.';
+        panel.append(warn);
+      }
+
+      const list = document.createElement('div');
+      list.className = 'audio-note-list';
+      const notes = card.audio_notes || [];
+      if (notes.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'audio-note-sub';
+        empty.textContent = 'No voice recordings attached to this card yet.';
+        list.append(empty);
+      } else {
+        for (const note of notes) {
+          const row = document.createElement('div');
+          row.className = 'audio-note-row';
+
+          const meta = document.createElement('div');
+          meta.className = 'audio-note-meta';
+          const title = document.createElement('span');
+          title.className = 'audio-note-label';
+          title.textContent = note.label || note.id;
+          const sub = document.createElement('span');
+          sub.className = 'audio-note-sub';
+          const srText = note.sample_rate ? `${(note.sample_rate / 1000).toFixed(1).replace(/\.0$/, '')} kHz` : 'WAV';
+          sub.textContent = `${formatMs(note.duration_ms || 0)} · ${srText} · ${note.id}`;
+          meta.append(title, sub);
+
+          const actions = document.createElement('div');
+          actions.className = 'audio-note-actions';
+
+          const playBtn = document.createElement('button');
+          playBtn.type = 'button';
+          playBtn.textContent = inlinePlayingId === note.id ? 'Pause' : 'Play';
+          playBtn.addEventListener('click', () => {
+            if (!serverMode) {
+              alert('Run python3 scripts/serve_ui.py to stream saved audio files.');
+              return;
+            }
+            if (inlinePlayingId === note.id && inlineAudioEl) {
+              stopInlineAudio();
+              renderViewer(getFilteredCards());
+              return;
+            }
+            stopInlineAudio();
+            const audio = new Audio(`/api/audio/${encodeURIComponent(note.id)}?t=${Date.now()}`);
+            inlineAudioEl = audio;
+            inlinePlayingId = note.id;
+            audio.addEventListener('ended', () => {
+              if (inlinePlayingId === note.id) {
+                stopInlineAudio();
+                renderViewer(getFilteredCards());
+              }
+            });
+            audio.play().catch(() => {
+              stopInlineAudio();
+              renderViewer(getFilteredCards());
+            });
+            renderViewer(getFilteredCards());
+          });
+
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.textContent = 'Edit';
+          editBtn.addEventListener('click', () => openAudioEditor(card, note));
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'danger';
+          delBtn.textContent = 'Delete';
+          delBtn.addEventListener('click', () => {
+            confirmAction(`Delete voice recording "${note.label || note.id}"?`, async () => {
+              stopInlineAudio();
+              card.audio_notes = (card.audio_notes || []).filter(n => n.id !== note.id);
+              if (card.audio_notes.length === 0) delete card.audio_notes;
+              card.updated_at = nowIso();
+              if (serverMode) {
+                await fetch(`/api/audio/${encodeURIComponent(note.id)}`, { method: 'DELETE' });
+              }
+              await persistDb();
+              render();
+            });
+          });
+
+          actions.append(playBtn, editBtn, delBtn);
+          row.append(meta, actions);
+          list.append(row);
+        }
+      }
+      panel.append(list);
+      return panel;
+    }
+
+    const audioEd = {
+      card: null,
+      existingNote: null,
+      sampleRate: 24000,
+      chunks: [],
+      pieces: [],
+      undoStack: [],
+      redoStack: [],
+      playheadSample: 0,
+      selStartSample: null,
+      selEndSample: null,
+      zoom: 1,
+      dirty: false,
+      isRecording: false,
+      isPlaying: false,
+      recContext: null,
+      recStream: null,
+      recProcessor: null,
+      recBuffers: [],
+      playContext: null,
+      playSource: null,
+      playAnimId: null,
+      playStartWall: 0,
+      playStartOffsetSample: 0,
+      playStopSample: 0,
+      dragAnchorSample: null,
+      isDragging: false
+    };
+
+    function clonePieces(pieces) {
+      return pieces.map(p => ({ chunkIdx: p.chunkIdx, start: p.start, end: p.end }));
+    }
+
+    function totalEditorSamples() {
+      return audioEd.pieces.reduce((acc, p) => acc + (p.end - p.start), 0);
+    }
+
+    function pushUndoSnapshot() {
+      audioEd.undoStack.push({
+        pieces: clonePieces(audioEd.pieces),
+        playheadSample: audioEd.playheadSample,
+        selStartSample: audioEd.selStartSample,
+        selEndSample: audioEd.selEndSample
+      });
+      audioEd.redoStack = [];
+      audioEd.dirty = true;
+    }
+
+    function slicePieces(pieces, startSample, endSample) {
+      const out = [];
+      let cursor = 0;
+      for (const p of pieces) {
+        const len = p.end - p.start;
+        const pEnd = cursor + len;
+        if (pEnd <= startSample || cursor >= endSample) {
+          cursor = pEnd;
+          continue;
+        }
+        const localStart = Math.max(0, startSample - cursor);
+        const localEnd = Math.min(len, endSample - cursor);
+        if (localEnd > localStart) {
+          out.push({ chunkIdx: p.chunkIdx, start: p.start + localStart, end: p.start + localEnd });
+        }
+        cursor = pEnd;
+      }
+      return out;
+    }
+
+    function flattenPieces(pieces, chunks, sampleRate) {
+      const total = pieces.reduce((acc, p) => acc + (p.end - p.start), 0);
+      const out = new Float32Array(total);
+      const fadeSamples = Math.max(1, Math.round(sampleRate * 0.008)); // 8 ms splice fade
+      let offset = 0;
+      for (let i = 0; i < pieces.length; i++) {
+        const p = pieces[i];
+        const src = chunks[p.chunkIdx];
+        const len = p.end - p.start;
+        out.set(src.subarray(p.start, p.end), offset);
+        const applyIn = i > 0;
+        const applyOut = i < pieces.length - 1;
+        const fIn = applyIn ? Math.min(fadeSamples, Math.floor(len / 2)) : 0;
+        const fOut = applyOut ? Math.min(fadeSamples, Math.floor(len / 2)) : 0;
+        for (let k = 0; k < fIn; k++) {
+          out[offset + k] *= k / fIn;
+        }
+        for (let k = 0; k < fOut; k++) {
+          out[offset + len - 1 - k] *= k / fOut;
+        }
+        offset += len;
+      }
+      return out;
+    }
+
+    function resampleFloat32(samples, fromRate, toRate) {
+      if (fromRate === toRate || samples.length === 0) return samples;
+      const ratio = fromRate / toRate;
+      const outLen = Math.max(1, Math.round(samples.length / ratio));
+      const out = new Float32Array(outLen);
+      for (let i = 0; i < outLen; i++) {
+        const pos = i * ratio;
+        const idx = Math.floor(pos);
+        const frac = pos - idx;
+        const s0 = samples[Math.min(idx, samples.length - 1)];
+        const s1 = samples[Math.min(idx + 1, samples.length - 1)];
+        out[i] = s0 + (s1 - s0) * frac;
+      }
+      return out;
+    }
+
+    function encodeWavMono16(samples, sampleRate) {
+      const dataLen = samples.length * 2;
+      const buffer = new ArrayBuffer(44 + dataLen);
+      const view = new DataView(buffer);
+      const writeStr = (off, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i));
+      };
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + dataLen, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true); // PCM
+      view.setUint16(20, 1, true); // linear PCM
+      view.setUint16(22, 1, true); // mono
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true); // byte rate
+      view.setUint16(32, 2, true); // block align
+      view.setUint16(34, 16, true); // bits per sample
+      writeStr(36, 'data');
+      view.setUint32(40, dataLen, true);
+      let off = 44;
+      for (let i = 0; i < samples.length; i++) {
+        const clamped = Math.max(-1, Math.min(1, samples[i]));
+        view.setInt16(off, clamped < 0 ? clamped * 0x8000 : clamped * 0x7fff, true);
+        off += 2;
+      }
+      return new Blob([buffer], { type: 'audio/wav' });
+    }
+
+    function isAtTimelineEnd() {
+      const total = totalEditorSamples();
+      if (total === 0) return true;
+      const tol = Math.round(audioEd.sampleRate * 0.05);
+      return audioEd.playheadSample >= total - tol;
+    }
+
+    function hasValidSelection() {
+      return (
+        audioEd.selStartSample != null &&
+        audioEd.selEndSample != null &&
+        audioEd.selEndSample > audioEd.selStartSample
+      );
+    }
+
+    function setAudioStatus(text, cls = '') {
+      const el = $('audioStatusLine');
+      el.textContent = text;
+      el.className = 'audio-status-line' + (cls ? ` ${cls}` : '');
+    }
+
+    function updateAudioEditorUi() {
+      const total = totalEditorSamples();
+      const sr = audioEd.sampleRate;
+      const curMs = (audioEd.playheadSample / sr) * 1000;
+      const totMs = (total / sr) * 1000;
+      const recMs = audioEd.isRecording
+        ? (audioEd.recSamplesCount / (audioEd.recHwRate || sr)) * 1000
+        : 0;
+
+      if (audioEd.isRecording) {
+        $('audioTimeReadout').textContent = `● REC ${formatMs(recMs)} · Total ${formatMs(totMs + recMs)}`;
+        $('audioTimeReadout').style.color = 'var(--red)';
+      } else {
+        $('audioTimeReadout').textContent = `${formatMs(curMs)} / ${formatMs(totMs)}`;
+        $('audioTimeReadout').style.color = 'var(--muted)';
+      }
+
+      if (hasValidSelection()) {
+        const sMs = (audioEd.selStartSample / sr) * 1000;
+        const eMs = (audioEd.selEndSample / sr) * 1000;
+        $('audioSelReadout').textContent = `Selection: ${formatMs(sMs)} – ${formatMs(eMs)}`;
+      } else {
+        $('audioSelReadout').textContent = 'Selection: none';
+      }
+
+      $('btnAudioUndo').textContent = `Undo (${audioEd.undoStack.length})`;
+      $('btnAudioUndo').disabled = audioEd.undoStack.length === 0 || audioEd.isRecording;
+      $('btnAudioRedo').textContent = `Redo (${audioEd.redoStack.length})`;
+      $('btnAudioRedo').disabled = audioEd.redoStack.length === 0 || audioEd.isRecording;
+      $('btnAudioDeleteRange').disabled = !hasValidSelection() || audioEd.isRecording;
+      $('btnAudioPlay').textContent = audioEd.isPlaying ? 'Stop' : 'Play';
+      $('btnAudioPlay').disabled = total === 0 || audioEd.isRecording;
+      $('btnAudioSave').disabled = total === 0 || audioEd.isRecording || !serverMode;
+
+      const canRec = audioEd.isRecording || hasValidSelection() || isAtTimelineEnd();
+      const recBtn = $('btnAudioRecord');
+      recBtn.disabled = !canRec;
+      if (audioEd.isRecording) {
+        recBtn.textContent = 'Stop Recording';
+        recBtn.className = 'danger';
+      } else if (hasValidSelection()) {
+        recBtn.textContent = 'Re-record Range';
+        recBtn.className = 'primary';
+      } else if (isAtTimelineEnd()) {
+        recBtn.textContent = total === 0 ? 'Record' : 'Append Recording';
+        recBtn.className = 'primary';
+      } else {
+        recBtn.textContent = 'Record';
+        recBtn.className = '';
+      }
+
+      if (audioEd.isRecording) {
+        const estNewMb = (((recMs / 1000) * sr * 2) / (1024 * 1024)).toFixed(2);
+        const srLabel = `${(sr / 1000).toFixed(1).replace(/\.0$/, '')} kHz`;
+        setAudioStatus(`● REC ${formatMs(recMs)} · ~${estNewMb} MB (${srLabel} mono WAV)`, 'rec');
+      } else if (!canRec) {
+        setAudioStatus('Mid-timeline playhead: select a [start, end] range to re-record, or click Jump to End to append.', 'warn');
+      } else if (!serverMode) {
+        setAudioStatus('Standalone mode: playback/editing works in memory, but Save requires serve_ui.py.', 'warn');
+      } else if (total > 0) {
+        const estMb = ((total * 2) / (1024 * 1024)).toFixed(2);
+        setAudioStatus(`Ready · ${(sr / 1000).toFixed(1).replace(/\.0$/, '')} kHz mono WAV · ~${estMb} MB`, 'ok');
+      } else {
+        setAudioStatus('Ready to record.');
+      }
+
+      drawSeekbar();
+    }
+
+    function drawSeekbar() {
+      const canvas = $('audioSeekbarCanvas');
+      const scrollEl = $('audioSeekbarScroll');
+      const baseWidth = Math.max(180, scrollEl.clientWidth - 2);
+      const targetWidth = Math.round(baseWidth * audioEd.zoom);
+      const targetHeight = Math.max(40, scrollEl.clientHeight - 2);
+      if (canvas.width !== targetWidth) canvas.width = targetWidth;
+      if (canvas.height !== targetHeight) canvas.height = targetHeight;
+
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.fillStyle = '#080b10';
+      ctx.fillRect(0, 0, w, h);
+
+      const total = totalEditorSamples();
+      ctx.strokeStyle = '#1f2630';
+      ctx.beginPath();
+      ctx.moveTo(0, h / 2);
+      ctx.lineTo(w, h / 2);
+      ctx.stroke();
+
+      if (audioEd.isRecording) {
+        const peaks = audioEd.recPeaks || [];
+        const existingWidth = total > 0 ? Math.round(w * 0.45) : 0;
+        if (existingWidth > 0) {
+          const flat = flattenPieces(audioEd.pieces, audioEd.chunks, audioEd.sampleRate);
+          ctx.fillStyle = 'rgba(88, 166, 255, 0.55)';
+          const step = Math.max(1, Math.floor(flat.length / existingWidth));
+          for (let x = 0; x < existingWidth; x++) {
+            const startIdx = Math.floor((x / existingWidth) * flat.length);
+            const endIdx = Math.min(flat.length, startIdx + step);
+            let peak = 0;
+            for (let i = startIdx; i < endIdx; i++) {
+              const v = Math.abs(flat[i]);
+              if (v > peak) peak = v;
+            }
+            const barH = Math.max(2, peak * (h - 14));
+            ctx.fillRect(x, (h - barH) / 2, 1, barH);
+          }
+        }
+        const liveStart = existingWidth;
+        const liveAvail = Math.max(1, w - liveStart);
+        const visiblePeaks = peaks.length > liveAvail ? peaks.slice(peaks.length - liveAvail) : peaks;
+        ctx.fillStyle = '#f85149';
+        for (let i = 0; i < visiblePeaks.length; i++) {
+          const barH = Math.max(2, Math.min(1, visiblePeaks[i] * 1.4) * (h - 12));
+          ctx.fillRect(liveStart + i, (h - barH) / 2, 1, barH);
+        }
+        const cursorX = Math.min(w - 2, liveStart + visiblePeaks.length);
+        ctx.strokeStyle = '#ff7b72';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cursorX, 0);
+        ctx.lineTo(cursorX, h);
+        ctx.stroke();
+        return;
+      }
+
+      if (total === 0) return;
+
+      const flat = flattenPieces(audioEd.pieces, audioEd.chunks, audioEd.sampleRate);
+      if (hasValidSelection()) {
+        const x1 = (audioEd.selStartSample / total) * w;
+        const x2 = (audioEd.selEndSample / total) * w;
+        ctx.fillStyle = 'rgba(210, 153, 34, 0.24)';
+        ctx.fillRect(x1, 0, Math.max(2, x2 - x1), h);
+        ctx.strokeStyle = '#d29922';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(x1, 0); ctx.lineTo(x1, h);
+        ctx.moveTo(x2, 0); ctx.lineTo(x2, h);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = '#58a6ff';
+      const step = Math.max(1, Math.floor(flat.length / w));
+      for (let x = 0; x < w; x++) {
+        const startIdx = Math.floor((x / w) * flat.length);
+        const endIdx = Math.min(flat.length, startIdx + step);
+        let peak = 0;
+        for (let i = startIdx; i < endIdx; i++) {
+          const v = Math.abs(flat[i]);
+          if (v > peak) peak = v;
+        }
+        const barH = Math.max(2, peak * (h - 14));
+        ctx.fillRect(x, (h - barH) / 2, 1, barH);
+      }
+
+      const px = Math.min(w - 1, Math.max(0, (audioEd.playheadSample / total) * w));
+      ctx.strokeStyle = '#f85149';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(px, 0);
+      ctx.lineTo(px, h);
+      ctx.stroke();
+    }
+
+    function stopEditorPlayback() {
+      if (audioEd.playAnimId) {
+        cancelAnimationFrame(audioEd.playAnimId);
+        audioEd.playAnimId = null;
+      }
+      if (audioEd.playSource) {
+        try { audioEd.playSource.stop(); } catch (_) {}
+        audioEd.playSource = null;
+      }
+      if (audioEd.playContext) {
+        audioEd.playContext.close().catch(() => {});
+        audioEd.playContext = null;
+      }
+      audioEd.isPlaying = false;
+    }
+
+    async function stopEditorRecording() {
+      if (!audioEd.isRecording) return;
+      audioEd.isRecording = false;
+      if (audioEd.recAnimId) {
+        cancelAnimationFrame(audioEd.recAnimId);
+        audioEd.recAnimId = null;
+      }
+      if (audioEd.recProcessor) {
+        audioEd.recProcessor.disconnect();
+        audioEd.recProcessor = null;
+      }
+      if (audioEd.recMuteGain) {
+        audioEd.recMuteGain.disconnect();
+        audioEd.recMuteGain = null;
+      }
+      if (audioEd.recStream) {
+        audioEd.recStream.getTracks().forEach(t => t.stop());
+        audioEd.recStream = null;
+      }
+      const hwRate = audioEd.recContext ? audioEd.recContext.sampleRate : audioEd.sampleRate;
+      if (audioEd.recContext) {
+        await audioEd.recContext.close().catch(() => {});
+        audioEd.recContext = null;
+      }
+
+      const totalLen = audioEd.recBuffers.reduce((a, b) => a + b.length, 0);
+      const merged = new Float32Array(totalLen);
+      let off = 0;
+      for (const b of audioEd.recBuffers) {
+        merged.set(b, off);
+        off += b.length;
+      }
+      audioEd.recBuffers = [];
+      audioEd.recPeaks = [];
+      audioEd.recSamplesCount = 0;
+      const resampled = resampleFloat32(merged, hwRate, audioEd.sampleRate);
+      if (resampled.length > 0) {
+        pushUndoSnapshot();
+        const chunkIdx = audioEd.chunks.length;
+        audioEd.chunks.push(resampled);
+        const newPiece = { chunkIdx, start: 0, end: resampled.length };
+        const total = totalEditorSamples();
+
+        if (hasValidSelection()) {
+          const head = slicePieces(audioEd.pieces, 0, audioEd.selStartSample);
+          const tail = slicePieces(audioEd.pieces, audioEd.selEndSample, total);
+          audioEd.pieces = [...head, newPiece, ...tail];
+          audioEd.playheadSample = audioEd.selStartSample + resampled.length;
+          audioEd.selStartSample = null;
+          audioEd.selEndSample = null;
+        } else {
+          audioEd.pieces = [...audioEd.pieces, newPiece];
+          audioEd.playheadSample = totalEditorSamples();
+        }
+      }
+      updateAudioEditorUi();
+    }
+
+    async function startEditorRecording() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        alert('Microphone recording is not supported in this browser context.');
+        return;
+      }
+      stopEditorPlayback();
+      if (!audioEd.existingNote && totalEditorSamples() === 0) {
+        audioEd.sampleRate = Number($('audioQualitySelect').value) || 24000;
+      }
+      $('audioQualitySelect').disabled = true;
+
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AudioCtx();
+      const src = ctx.createMediaStreamSource(stream);
+      const proc = ctx.createScriptProcessor(2048, 1, 1);
+      const muteGain = ctx.createGain();
+      muteGain.gain.value = 0;
+
+      audioEd.recBuffers = [];
+      audioEd.recPeaks = [];
+      audioEd.recSamplesCount = 0;
+      audioEd.recHwRate = ctx.sampleRate;
+
+      proc.onaudioprocess = (ev) => {
+        if (!audioEd.isRecording) return;
+        const data = new Float32Array(ev.inputBuffer.getChannelData(0));
+        audioEd.recBuffers.push(data);
+        audioEd.recSamplesCount += data.length;
+        let peak = 0;
+        for (let i = 0; i < data.length; i++) {
+          const v = Math.abs(data[i]);
+          if (v > peak) peak = v;
+        }
+        audioEd.recPeaks.push(peak);
+      };
+      src.connect(proc);
+      proc.connect(muteGain);
+      muteGain.connect(ctx.destination);
+
+      audioEd.recStream = stream;
+      audioEd.recContext = ctx;
+      audioEd.recProcessor = proc;
+      audioEd.recMuteGain = muteGain;
+      audioEd.isRecording = true;
+
+      const recTick = () => {
+        if (!audioEd.isRecording) return;
+        updateAudioEditorUi();
+        audioEd.recAnimId = requestAnimationFrame(recTick);
+      };
+      recTick();
+    }
+
+    async function openAudioEditor(card, existingNote) {
+      stopInlineAudio();
+      stopEditorPlayback();
+      audioEd.card = card;
+      audioEd.existingNote = existingNote;
+      audioEd.chunks = [];
+      audioEd.pieces = [];
+      audioEd.undoStack = [];
+      audioEd.redoStack = [];
+      audioEd.playheadSample = 0;
+      audioEd.selStartSample = null;
+      audioEd.selEndSample = null;
+      audioEd.zoom = 1;
+      audioEd.dirty = false;
+      $('audioZoomRange').value = '1';
+
+      if (existingNote) {
+        $('audioDialogTitle').textContent = `Edit Recording: ${existingNote.label || existingNote.id}`;
+        $('audioLabelInput').value = existingNote.label || '';
+        const lockedRate = existingNote.sample_rate || 24000;
+        audioEd.sampleRate = lockedRate;
+        $('audioQualitySelect').value = String(lockedRate);
+        $('audioQualitySelect').disabled = true;
+        if (serverMode) {
+          try {
+            const res = await fetch(`/api/audio/${encodeURIComponent(existingNote.id)}?t=${Date.now()}`);
+            if (res.ok) {
+              const arrBuf = await res.arrayBuffer();
+              const view = new DataView(arrBuf);
+              const wavRate = view.byteLength >= 28 ? view.getUint32(24, true) : lockedRate;
+              if ([16000, 24000, 44100].includes(wavRate)) {
+                audioEd.sampleRate = wavRate;
+                $('audioQualitySelect').value = String(wavRate);
+              }
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              const ctx = new AudioCtx();
+              const decoded = await ctx.decodeAudioData(arrBuf.slice(0));
+              await ctx.close().catch(() => {});
+              const mono = decoded.getChannelData(0);
+              const pcm = resampleFloat32(mono, decoded.sampleRate, audioEd.sampleRate);
+              audioEd.chunks.push(pcm);
+              audioEd.pieces.push({ chunkIdx: 0, start: 0, end: pcm.length });
+              audioEd.playheadSample = pcm.length;
+            }
+          } catch (_) {}
+        }
+      } else {
+        const nextNum = (card.audio_notes || []).length + 1;
+        $('audioDialogTitle').textContent = `New Voice Recording (${card.title})`;
+        $('audioLabelInput').value = `Voice Note ${nextNum}`;
+        $('audioQualitySelect').disabled = false;
+        audioEd.sampleRate = Number($('audioQualitySelect').value) || 24000;
+      }
+
+      const dlg = $('audioEditorDialog');
+      if (!dlg.open) dlg.show();
+      updateAudioEditorUi();
+    }
+
+    (function initAudioDialogDrag() {
+      const dlg = $('audioEditorDialog');
+      const header = dlg.querySelector('.dialog-header');
+      let dragging = false;
+      let startX = 0;
+      let startY = 0;
+      let startLeft = 0;
+      let startTop = 0;
+
+      header.addEventListener('pointerdown', (ev) => {
+        if (ev.target.closest('button')) return;
+        const rect = dlg.getBoundingClientRect();
+        dlg.style.left = `${rect.left}px`;
+        dlg.style.top = `${rect.top}px`;
+        dlg.style.right = 'auto';
+        dlg.style.bottom = 'auto';
+        dragging = true;
+        startX = ev.clientX;
+        startY = ev.clientY;
+        startLeft = rect.left;
+        startTop = rect.top;
+        header.setPointerCapture(ev.pointerId);
+      });
+
+      header.addEventListener('pointermove', (ev) => {
+        if (!dragging) return;
+        const maxLeft = Math.max(8, window.innerWidth - dlg.offsetWidth - 8);
+        const maxTop = Math.max(8, window.innerHeight - dlg.offsetHeight - 8);
+        const nextLeft = Math.min(maxLeft, Math.max(8, startLeft + (ev.clientX - startX)));
+        const nextTop = Math.min(maxTop, Math.max(8, startTop + (ev.clientY - startY)));
+        dlg.style.left = `${nextLeft}px`;
+        dlg.style.top = `${nextTop}px`;
+      });
+
+      header.addEventListener('pointerup', () => { dragging = false; });
+      header.addEventListener('pointercancel', () => { dragging = false; });
+    })();
+
+    (function initAudioDialogResize() {
+      const dlg = $('audioEditorDialog');
+      const MIN_W = 250;
+      const MIN_H = 250;
+      let activeDir = '';
+      let startX = 0;
+      let startY = 0;
+      let startRect = null;
+
+      function updateAudioDialogScale() {
+        if (!dlg.open) return;
+        const w = dlg.clientWidth || 560;
+        const h = dlg.clientHeight || 460;
+        const scale = Math.max(0.62, Math.min(1.35, Math.min(w / 540, h / 440)));
+        dlg.style.setProperty('--ed-scale', scale.toFixed(3));
+        drawSeekbar();
+      }
+
+      for (const handle of dlg.querySelectorAll('.resize-handle')) {
+        handle.addEventListener('pointerdown', (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          const rect = dlg.getBoundingClientRect();
+          dlg.style.left = `${rect.left}px`;
+          dlg.style.top = `${rect.top}px`;
+          dlg.style.width = `${rect.width}px`;
+          dlg.style.height = `${rect.height}px`;
+          dlg.style.right = 'auto';
+          dlg.style.bottom = 'auto';
+          activeDir = handle.dataset.dir || '';
+          startX = ev.clientX;
+          startY = ev.clientY;
+          startRect = rect;
+          handle.setPointerCapture(ev.pointerId);
+        });
+
+        handle.addEventListener('pointermove', (ev) => {
+          if (!activeDir || !startRect) return;
+          const dx = ev.clientX - startX;
+          const dy = ev.clientY - startY;
+          const maxW = window.innerWidth - 16;
+          const maxH = window.innerHeight - 16;
+
+          let left = startRect.left;
+          let top = startRect.top;
+          let width = startRect.width;
+          let height = startRect.height;
+
+          if (activeDir.includes('e')) {
+            width = Math.min(maxW - (left - 8), Math.max(MIN_W, startRect.width + dx));
+          }
+          if (activeDir.includes('s')) {
+            height = Math.min(maxH - (top - 8), Math.max(MIN_H, startRect.height + dy));
+          }
+          if (activeDir.includes('w')) {
+            const maxRight = startRect.right;
+            const newLeft = Math.max(8, Math.min(maxRight - MIN_W, startRect.left + dx));
+            left = newLeft;
+            width = maxRight - newLeft;
+          }
+          if (activeDir.includes('n')) {
+            const maxBottom = startRect.bottom;
+            const newTop = Math.max(8, Math.min(maxBottom - MIN_H, startRect.top + dy));
+            top = newTop;
+            height = maxBottom - newTop;
+          }
+
+          dlg.style.left = `${left}px`;
+          dlg.style.top = `${top}px`;
+          dlg.style.width = `${width}px`;
+          dlg.style.height = `${height}px`;
+          updateAudioDialogScale();
+        });
+
+        const endResize = () => {
+          activeDir = '';
+          startRect = null;
+        };
+        handle.addEventListener('pointerup', endResize);
+        handle.addEventListener('pointercancel', endResize);
+      }
+
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(() => {
+          updateAudioDialogScale();
+        }).observe(dlg);
+      }
+      window.addEventListener('resize', () => {
+        updateAudioDialogScale();
+      });
+    })();
+
+    function closeAudioEditor() {
+      const doClose = async () => {
+        if (audioEd.isRecording) await stopEditorRecording();
+        stopEditorPlayback();
+        $('audioEditorDialog').close();
+      };
+      if (audioEd.dirty || audioEd.undoStack.length > 0) {
+        confirmAction('Discard unsaved audio edits?', doClose);
+      } else {
+        doClose();
+      }
+    }
+
+    function sampleFromCanvasEvent(ev) {
+      const total = totalEditorSamples();
+      if (total === 0) return 0;
+      const canvas = $('audioSeekbarCanvas');
+      const rect = canvas.getBoundingClientRect();
+      const frac = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width));
+      return Math.round(frac * total);
+    }
+
+    $('audioSeekbarCanvas').addEventListener('pointerdown', (ev) => {
+      if (audioEd.isRecording || totalEditorSamples() === 0) return;
+      stopEditorPlayback();
+      const s = sampleFromCanvasEvent(ev);
+      audioEd.dragAnchorSample = s;
+      audioEd.isDragging = true;
+      audioEd.playheadSample = s;
+      audioEd.selStartSample = null;
+      audioEd.selEndSample = null;
+      $('audioSeekbarCanvas').setPointerCapture(ev.pointerId);
+      updateAudioEditorUi();
+    });
+
+    $('audioSeekbarCanvas').addEventListener('pointermove', (ev) => {
+      if (!audioEd.isDragging) return;
+      const s = sampleFromCanvasEvent(ev);
+      const a = audioEd.dragAnchorSample;
+      if (Math.abs(s - a) > Math.round(audioEd.sampleRate * 0.02)) {
+        audioEd.selStartSample = Math.min(a, s);
+        audioEd.selEndSample = Math.max(a, s);
+      } else {
+        audioEd.selStartSample = null;
+        audioEd.selEndSample = null;
+      }
+      audioEd.playheadSample = s;
+      updateAudioEditorUi();
+    });
+
+    $('audioSeekbarCanvas').addEventListener('pointerup', () => {
+      audioEd.isDragging = false;
+    });
+
+    $('audioZoomRange').addEventListener('input', (e) => {
+      audioEd.zoom = Number(e.target.value) || 1;
+      drawSeekbar();
+    });
+    $('btnAudioZoomIn').addEventListener('click', () => {
+      audioEd.zoom = Math.min(16, audioEd.zoom * 1.5);
+      $('audioZoomRange').value = String(audioEd.zoom);
+      drawSeekbar();
+    });
+    $('btnAudioZoomOut').addEventListener('click', () => {
+      audioEd.zoom = Math.max(1, audioEd.zoom / 1.5);
+      $('audioZoomRange').value = String(audioEd.zoom);
+      drawSeekbar();
+    });
+
+    $('btnAudioSetStart').addEventListener('click', () => {
+      const end = audioEd.selEndSample != null ? audioEd.selEndSample : totalEditorSamples();
+      audioEd.selStartSample = Math.min(audioEd.playheadSample, end);
+      audioEd.selEndSample = Math.max(audioEd.playheadSample, end);
+      updateAudioEditorUi();
+    });
+    $('btnAudioSetEnd').addEventListener('click', () => {
+      const start = audioEd.selStartSample != null ? audioEd.selStartSample : 0;
+      audioEd.selStartSample = Math.min(start, audioEd.playheadSample);
+      audioEd.selEndSample = Math.max(start, audioEd.playheadSample);
+      updateAudioEditorUi();
+    });
+    $('btnAudioClearSel').addEventListener('click', () => {
+      audioEd.selStartSample = null;
+      audioEd.selEndSample = null;
+      updateAudioEditorUi();
+    });
+    $('btnAudioJumpEnd').addEventListener('click', () => {
+      audioEd.selStartSample = null;
+      audioEd.selEndSample = null;
+      audioEd.playheadSample = totalEditorSamples();
+      updateAudioEditorUi();
+    });
+
+    $('btnAudioRecord').addEventListener('click', async () => {
+      if (audioEd.isRecording) {
+        await stopEditorRecording();
+      } else {
+        await startEditorRecording();
+      }
+    });
+
+    $('btnAudioPlay').addEventListener('click', () => {
+      if (audioEd.isPlaying) {
+        stopEditorPlayback();
+        updateAudioEditorUi();
+        return;
+      }
+      const total = totalEditorSamples();
+      if (total === 0) return;
+      const flat = flattenPieces(audioEd.pieces, audioEd.chunks, audioEd.sampleRate);
+      const startSample = hasValidSelection()
+        ? audioEd.selStartSample
+        : (isAtTimelineEnd() ? 0 : audioEd.playheadSample);
+      const stopSample = hasValidSelection() ? audioEd.selEndSample : total;
+      const slice = flat.subarray(startSample, stopSample);
+      if (slice.length === 0) return;
+
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AudioCtx({ sampleRate: audioEd.sampleRate });
+      const buf = ctx.createBuffer(1, slice.length, audioEd.sampleRate);
+      buf.copyToChannel(slice, 0);
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.connect(ctx.destination);
+      src.onended = () => {
+        if (audioEd.isPlaying) {
+          stopEditorPlayback();
+          audioEd.playheadSample = stopSample;
+          updateAudioEditorUi();
+        }
+      };
+      audioEd.playContext = ctx;
+      audioEd.playSource = src;
+      audioEd.isPlaying = true;
+      audioEd.playStartWall = performance.now();
+      audioEd.playStartOffsetSample = startSample;
+      audioEd.playStopSample = stopSample;
+      src.start();
+
+      const tick = () => {
+        if (!audioEd.isPlaying) return;
+        const elapsedSec = (performance.now() - audioEd.playStartWall) / 1000;
+        audioEd.playheadSample = Math.min(
+          audioEd.playStopSample,
+          audioEd.playStartOffsetSample + Math.round(elapsedSec * audioEd.sampleRate)
+        );
+        updateAudioEditorUi();
+        audioEd.playAnimId = requestAnimationFrame(tick);
+      };
+      tick();
+    });
+
+    $('btnAudioDeleteRange').addEventListener('click', () => {
+      if (!hasValidSelection()) return;
+      stopEditorPlayback();
+      pushUndoSnapshot();
+      const total = totalEditorSamples();
+      const head = slicePieces(audioEd.pieces, 0, audioEd.selStartSample);
+      const tail = slicePieces(audioEd.pieces, audioEd.selEndSample, total);
+      audioEd.pieces = [...head, ...tail];
+      audioEd.playheadSample = audioEd.selStartSample;
+      audioEd.selStartSample = null;
+      audioEd.selEndSample = null;
+      updateAudioEditorUi();
+    });
+
+    $('btnAudioUndo').addEventListener('click', () => {
+      if (audioEd.undoStack.length === 0) return;
+      stopEditorPlayback();
+      audioEd.redoStack.push({
+        pieces: clonePieces(audioEd.pieces),
+        playheadSample: audioEd.playheadSample,
+        selStartSample: audioEd.selStartSample,
+        selEndSample: audioEd.selEndSample
+      });
+      const prev = audioEd.undoStack.pop();
+      audioEd.pieces = prev.pieces;
+      audioEd.playheadSample = prev.playheadSample;
+      audioEd.selStartSample = prev.selStartSample;
+      audioEd.selEndSample = prev.selEndSample;
+      updateAudioEditorUi();
+    });
+
+    $('btnAudioRedo').addEventListener('click', () => {
+      if (audioEd.redoStack.length === 0) return;
+      stopEditorPlayback();
+      audioEd.undoStack.push({
+        pieces: clonePieces(audioEd.pieces),
+        playheadSample: audioEd.playheadSample,
+        selStartSample: audioEd.selStartSample,
+        selEndSample: audioEd.selEndSample
+      });
+      const next = audioEd.redoStack.pop();
+      audioEd.pieces = next.pieces;
+      audioEd.playheadSample = next.playheadSample;
+      audioEd.selStartSample = next.selStartSample;
+      audioEd.selEndSample = next.selEndSample;
+      updateAudioEditorUi();
+    });
+
+    $('btnAudioSave').addEventListener('click', async () => {
+      if (!serverMode || !audioEd.card) return;
+      const total = totalEditorSamples();
+      if (total === 0) return;
+      stopEditorPlayback();
+
+      const flat = flattenPieces(audioEd.pieces, audioEd.chunks, audioEd.sampleRate);
+      const wavBlob = encodeWavMono16(flat, audioEd.sampleRate);
+      const ts = nowIso();
+      const audioId = audioEd.existingNote
+        ? audioEd.existingNote.id
+        : slugify(`${audioEd.card.id}-rec-${Date.now().toString(36)}`);
+      const label = $('audioLabelInput').value.trim() || audioId;
+      const durationMs = Math.round((total / audioEd.sampleRate) * 1000);
+
+      setAudioStatus('Uploading WAV to server...', 'warn');
+      const upRes = await fetch(`/api/audio/${encodeURIComponent(audioId)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'audio/wav' },
+        body: wavBlob
+      });
+      if (!upRes.ok) {
+        const err = await upRes.json().catch(() => ({}));
+        setAudioStatus(`Upload failed: ${err.error || upRes.statusText}`, 'rec');
+        return;
+      }
+
+      if (!Array.isArray(audioEd.card.audio_notes)) {
+        audioEd.card.audio_notes = [];
+      }
+      if (audioEd.existingNote) {
+        audioEd.existingNote.label = label;
+        audioEd.existingNote.duration_ms = durationMs;
+        audioEd.existingNote.sample_rate = audioEd.sampleRate;
+        audioEd.existingNote.updated_at = ts;
+      } else {
+        audioEd.card.audio_notes.push({
+          id: audioId,
+          label,
+          file: `assets/audio/${audioId}.wav`,
+          mime_type: 'audio/wav',
+          duration_ms: durationMs,
+          sample_rate: audioEd.sampleRate,
+          created_at: ts,
+          updated_at: ts
+        });
+      }
+      audioEd.card.updated_at = ts;
+      await persistDb();
+      audioEd.dirty = false;
+      audioEd.undoStack = [];
+      $('audioEditorDialog').close();
+      render();
+    });
+
+    $('btnAudioClose').addEventListener('click', closeAudioEditor);
+    $('btnAudioCancel').addEventListener('click', closeAudioEditor);
+
+    (async function init() {
+      if (location.protocol.startsWith('http')) {
+        try {
+          const res = await fetch('/api/db');
+          if (res.ok) {
+            db = await res.json();
+            serverMode = true;
+            setConnectionStatus(`Live server (${db.cards.length} cards)`, 'ok');
+            render();
+            return;
+          }
+        } catch (_) {}
+      }
+      render();
+    })();
+  </script>
+</body>
+</html>
