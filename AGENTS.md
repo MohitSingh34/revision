@@ -53,6 +53,99 @@ python3 scripts/db_tool.py describe
    python3 scripts/db_tool.py validate data/revision-db.json
    ```
 
+## CLI Reference (`scripts/db_tool.py`)
+
+```bash
+# Initialize / validate
+python3 scripts/db_tool.py init data/revision-db.json
+python3 scripts/db_tool.py validate data/revision-db.json
+
+# Non-destructive merge (preserves retention, notes, study_notes, diagrams, audio_notes, edited_by_user)
+python3 scripts/db_tool.py merge data/revision-db.json incoming-cards.json --out data/revision-db.json
+
+# Review status & tags
+python3 scripts/db_tool.py review-status data/revision-db.json verified --all-drafts
+python3 scripts/db_tool.py review-status data/revision-db.json flagged --card-id <card_id>
+python3 scripts/db_tool.py tag data/revision-db.json <card_id> --add "#must-know" --remove "#old"
+
+# Record review & query
+python3 scripts/db_tool.py record-review data/revision-db.json <card_id> 30 --rating 4 --response-time-ms 4200
+python3 scripts/db_tool.py query data/revision-db.json --profile mohit --subject "Operating Systems" --topic "Memory/Paging" --due
+python3 scripts/db_tool.py stats data/revision-db.json
+
+# Bulk rename & edit/delete
+python3 scripts/db_tool.py rename-subject data/revision-db.json "Old" "New"
+python3 scripts/db_tool.py rename-topic data/revision-db.json "Subject" "Old/Path" "New/Path"
+python3 scripts/db_tool.py rename-exam data/revision-db.json "OLD-EXAM" "NEW-EXAM"
+python3 scripts/db_tool.py rename-tag data/revision-db.json "#old" "#new"
+python3 scripts/db_tool.py edit-card data/revision-db.json <card_id> --topic "A/B/C" --notes "Tip" --answer "Updated"
+python3 scripts/db_tool.py delete-card data/revision-db.json <card_id>
+python3 scripts/db_tool.py delete-deck data/revision-db.json <deck_id>
+python3 scripts/db_tool.py delete-topic data/revision-db.json "Subject" "A/B"
+python3 scripts/db_tool.py delete-subject data/revision-db.json "Subject"
+
+# Export / import & audio cleanup
+python3 scripts/db_tool.py export data/revision-db.json --mode zip --out backup-full.zip
+python3 scripts/db_tool.py import backup-cards.json --into data/revision-db.json --mode preserve-base
+python3 scripts/db_tool.py list-recordings data/revision-db.json
+python3 scripts/db_tool.py gc-audio data/revision-db.json
+```
+
+## JSON Schema Example (v1.2.0)
+
+```json
+{
+  "schema_version": "1.2.0",
+  "exported_at": "2026-11-27T11:30:00Z",
+  "allowed_intervals_days": [1, 2, 3, 4, 5, 7, 15, 30, 90, 180, 360],
+  "profiles": [
+    { "id": "mohit", "name": "Mohit", "created_at": "2026-11-27T11:30:00Z" }
+  ],
+  "decks": [
+    {
+      "id": "mohit-gate-os",
+      "title": "Mohit's GATE OS Notes",
+      "profile_id": "mohit",
+      "subject": "Operating Systems",
+      "tags": ["#gate", "#os"],
+      "created_at": "2026-11-27T11:30:00Z"
+    }
+  ],
+  "cards": [
+    {
+      "id": "mohit-gate-os-0001",
+      "deck_id": "mohit-gate-os",
+      "profile_id": "mohit",
+      "subject": "Operating Systems",
+      "category": "Deadlocks",
+      "topic_path": ["Processes & Sync", "Deadlocks"],
+      "type": "conceptual",
+      "review_status": "verified",
+      "title": "Necessary Conditions for Deadlock",
+      "prompt": "What are the 4 Coffman conditions for deadlock?",
+      "answer": "Mutual Exclusion, Hold & Wait, No Preemption, Circular Wait.",
+      "tags": ["#deadlock", "#pyq"],
+      "created_at": "2026-11-27T11:30:00Z",
+      "updated_at": "2026-11-27T11:30:00Z",
+      "retention": {
+        "interval_days": 1,
+        "status": "new",
+        "last_reviewed_at": null,
+        "next_review_at": "2026-11-27T11:30:00Z",
+        "review_count": 0,
+        "history": []
+      }
+    }
+  ]
+}
+```
+
+## Running Tests
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
 
 User : { ---
 name: study-notes
